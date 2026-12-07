@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nós Dois</title>
-  <meta name="description" content="Nosso calendário compartilhado.">
-  <meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="O calendário de vocês dois.">
+  <meta name="theme-color" content="#fbf6f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141011" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,358 +14,569 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Nós Dois">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg: #f6f6f8;
+      --bg: #fbf6f1;
+      --bg-2: #f3ebe3;
       --card: #ffffff;
-      --txt: #1c1c1e;
-      --sub: #8e8e93;
-      --linha: #e5e5ea;
-      --acento: #e11d48;
-      --acento-suave: #ffe4ea;
-      --perigo: #dc2626;
-      --raio: 14px;
-      --nav: 64px;
+      --ink: #2b201e;
+      --sub: #8a7b76;
+      --fraco: #b9aca6;
+      --linha: #ece2d9;
+      --acento: #b4234a;
+      --acento-txt: #ffffff;
+      --blush: #f9e4e4;
+      --blush-2: #fdf0ee;
+      --perigo: #c2261f;
+      --sombra: 0 1px 2px rgba(60, 30, 20, .05), 0 6px 24px rgba(60, 30, 20, .06);
+      --sombra-forte: 0 10px 40px rgba(60, 25, 20, .16);
+      --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+      --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --raio: 18px;
+      --mistura: multiply;
       color-scheme: light dark;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #000000;
-        --card: #1c1c1e;
-        --txt: #f2f2f7;
-        --sub: #98989f;
-        --linha: #2c2c2e;
-        --acento: #fb7185;
-        --acento-suave: #3a1320;
+        --bg: #141011;
+        --bg-2: #1b1617;
+        --card: #211b1c;
+        --ink: #f5ece8;
+        --sub: #a3938e;
+        --fraco: #6d605c;
+        --linha: #322928;
+        --acento: #f07a93;
+        --acento-txt: #2a0d14;
+        --blush: #3a2026;
+        --blush-2: #2a1a1d;
+        --perigo: #ff7a70;
+        --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .25);
+        --sombra-forte: 0 12px 40px rgba(0, 0, 0, .5);
+        --mistura: screen;
       }
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     [hidden] { display: none !important; }
-    html, body { margin: 0; background: var(--bg); color: var(--txt); }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
     body {
-      font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font: 16px/1.4 var(--sans);
       min-height: 100dvh;
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: none;
     }
+    /* Grão de papel + brilho rosado no topo */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(1200px 500px at 85% -10%, var(--blush) 0%, transparent 60%),
+        radial-gradient(800px 400px at -10% 10%, var(--blush-2) 0%, transparent 60%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
     button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
-    input, textarea, select { font: inherit; font-size: 16px; color: var(--txt); }
+    input, textarea { font: inherit; font-size: 16px; color: var(--ink); }
+    svg.ic { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .serif { font-family: var(--serif); }
 
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 48px; padding: 0 20px; border-radius: 12px;
-      background: var(--acento); color: #fff; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 50px; padding: 0 22px; border-radius: 999px;
+      background: var(--ink); color: var(--bg); font-weight: 600; letter-spacing: .1px;
+      transition: transform .15s, opacity .15s;
     }
-    .btn.sec { background: var(--card); color: var(--acento); border: 1px solid var(--linha); }
-    .btn.perigo { background: transparent; color: var(--perigo); }
+    .btn:active { transform: scale(.97); }
+    .btn.acento { background: var(--acento); color: var(--acento-txt); }
+    .btn.claro { background: var(--card); color: var(--ink); box-shadow: var(--sombra); }
+    .btn.peq { min-height: 38px; padding: 0 16px; font-size: 14px; }
     .btn.largo { width: 100%; }
     .btn:disabled { opacity: .5; }
     .link { color: var(--acento); font-weight: 600; }
 
-    /* ---------- Telas cheias (carregando, login, parear) ---------- */
+    /* ---------- Marca: dois círculos que se encontram ---------- */
+    .marca-svg .a { fill: var(--acento); }
+    .marca-svg .b { fill: var(--ink); opacity: .9; }
+    .marca-svg .i { fill: color-mix(in srgb, var(--acento) 45%, var(--bg)); }
+
+    /* ---------- Telas cheias ---------- */
     .tela-cheia {
       min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: calc(32px + env(safe-area-inset-top)) 28px calc(32px + env(safe-area-inset-bottom));
-      text-align: center; gap: 14px;
+      padding: calc(40px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom));
+      text-align: center;
     }
-    .tela-cheia img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 8px 30px rgba(225,29,72,.25); }
-    .tela-cheia h1 { margin: 8px 0 0; font-size: 30px; letter-spacing: -.5px; }
-    .tela-cheia p { margin: 0; color: var(--sub); max-width: 340px; }
-    .tela-cheia .acoes { width: 100%; max-width: 340px; display: grid; gap: 10px; margin-top: 12px; }
-    .erro { color: var(--perigo); font-size: 14px; }
+    .tela-cheia .marca-svg { width: 92px; height: 64px; margin-bottom: 26px; animation: surge .8s cubic-bezier(.2, .8, .2, 1) both; }
+    .tela-cheia h1 {
+      font: italic 500 56px/1 var(--serif); letter-spacing: -1.5px; margin: 0;
+      font-variation-settings: "opsz" 144; animation: surge .8s .08s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .tela-cheia h2 { font: 500 34px/1.1 var(--serif); letter-spacing: -.6px; margin: 0; }
+    .tela-cheia p { margin: 16px auto 0; color: var(--sub); max-width: 320px; font-size: 17px; animation: surge .8s .16s cubic-bezier(.2, .8, .2, 1) both; }
+    .tela-cheia .acoes { width: 100%; max-width: 340px; display: grid; gap: 12px; margin-top: 36px; animation: surge .8s .24s cubic-bezier(.2, .8, .2, 1) both; }
+    .tela-cheia .rodape { margin-top: 28px; font-size: 13px; color: var(--fraco); }
+    .erro { color: var(--perigo); font-size: 14px; margin: 12px 0 0; }
     .campo-convite { display: flex; gap: 8px; }
     .campo-convite input {
-      flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha); background: var(--card);
+      flex: 1; min-width: 0; padding: 0 18px; min-height: 50px; border-radius: 999px; border: 1px solid var(--linha); background: var(--card); outline: none;
     }
-    .ou { color: var(--sub); font-size: 13px; margin: 6px 0; }
+    .campo-convite input:focus { border-color: var(--acento); }
+    .ou { display: flex; align-items: center; gap: 12px; color: var(--fraco); font-size: 13px; margin: 4px 0; }
+    .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--linha); }
+    @keyframes surge { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .carregando-marca { animation: pulsa 1.4s ease-in-out infinite !important; }
+    @keyframes pulsa { 50% { transform: scale(.92); opacity: .6; } }
 
     /* ---------- App ---------- */
-    .topo {
-      position: sticky; top: 0; z-index: 5;
-      padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
-      backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
-      display: flex; align-items: center; gap: 8px;
+    .casca { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    .topo { padding: calc(14px + env(safe-area-inset-top)) 0 6px; }
+    .topo-casal { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--sub); font-weight: 500; letter-spacing: .2px; }
+    .topo-linha { display: flex; align-items: flex-end; gap: 10px; margin-top: 14px; }
+    .topo h1 {
+      flex: 1; margin: 0; font: 500 40px/1 var(--serif); letter-spacing: -1px; font-variation-settings: "opsz" 144;
     }
-    .topo h1 { margin: 0; font-size: 26px; letter-spacing: -.4px; flex: 1; text-transform: capitalize; }
-    .topo h1 small { font-size: 17px; color: var(--sub); font-weight: 500; text-transform: none; margin-left: 4px; }
-    .icone-btn {
-      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-      color: var(--acento); font-size: 22px; font-weight: 600;
+    .topo h1 em { font-style: italic; }
+    .topo h1 .ano { font: 400 18px var(--sans); color: var(--sub); letter-spacing: 0; margin-left: 6px; vertical-align: 6px; }
+    .nav-mes { display: flex; gap: 6px; align-items: center; padding-bottom: 2px; }
+    .redondo {
+      width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--card); box-shadow: var(--sombra); color: var(--ink);
     }
-    .pilula { padding: 6px 12px; border-radius: 99px; background: var(--acento-suave); color: var(--acento); font-weight: 600; font-size: 14px; }
+    .redondo:active { transform: scale(.94); }
+    .pilula-hoje { height: 40px; padding: 0 16px; border-radius: 999px; background: var(--card); box-shadow: var(--sombra); font-weight: 600; font-size: 14px; }
 
-    main { padding: 0 16px calc(var(--nav) + 90px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+    main { padding: 14px 0 calc(130px + env(safe-area-inset-bottom)); }
+
+    /* Avatares */
+    .av {
+      --t: 28px; width: var(--t); height: var(--t); border-radius: 50%; flex: none; object-fit: cover;
+      display: inline-grid; place-items: center; color: #fff; font: 600 calc(var(--t) * .42) var(--sans);
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+    .par-av { display: inline-flex; align-items: center; }
+    .par-av .av + .av { margin-left: calc(var(--t) * -.32); }
+
+    /* Cartão "próximo juntos" */
+    .destaque {
+      position: relative; overflow: hidden; border-radius: 24px; padding: 20px 22px; margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--blush) 0%, var(--blush-2) 100%);
+      display: flex; align-items: center; gap: 16px; text-align: left; width: 100%;
+    }
+    .destaque::after {
+      content: ''; position: absolute; right: -30px; top: -40px; width: 150px; height: 150px; border-radius: 50%;
+      border: 1.5px solid var(--acento); opacity: .18;
+    }
+    .destaque::before {
+      content: ''; position: absolute; right: 30px; top: -40px; width: 150px; height: 150px; border-radius: 50%;
+      border: 1.5px solid var(--ink); opacity: .08;
+    }
+    .destaque .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--acento); }
+    .destaque .tit { font: italic 500 24px/1.15 var(--serif); margin: 6px 0 4px; letter-spacing: -.3px; }
+    .destaque .quando { font-size: 14px; color: var(--sub); }
+    .destaque .contagem { margin-left: auto; text-align: center; flex: none; position: relative; z-index: 1; }
+    .destaque .contagem b { display: block; font: 500 44px/1 var(--serif); letter-spacing: -1px; color: var(--acento); }
+    .destaque .contagem span { font-size: 12px; color: var(--sub); font-weight: 500; }
 
     .aviso {
-      background: var(--acento-suave); color: var(--txt); border-radius: var(--raio);
-      padding: 14px 16px; margin: 8px 0 14px; display: flex; gap: 12px; align-items: center;
+      display: flex; gap: 14px; align-items: center; padding: 16px 18px; margin-bottom: 16px;
+      background: var(--card); border-radius: var(--raio); box-shadow: var(--sombra);
     }
-    .aviso div { flex: 1; font-size: 14px; }
-    .aviso strong { display: block; font-size: 15px; }
+    .aviso .ic-bolha { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--blush); color: var(--acento); flex: none; }
+    .aviso div { flex: 1; font-size: 14px; color: var(--sub); }
+    .aviso strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 1px; }
 
     /* Calendário */
-    .cal { background: var(--card); border-radius: 18px; padding: 10px 8px 8px; touch-action: pan-y; }
+    .cal { background: var(--card); border-radius: 24px; padding: 14px 10px 10px; box-shadow: var(--sombra); touch-action: pan-y; }
     .cal-cab, .cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); }
-    .cal-cab span { text-align: center; font-size: 12px; color: var(--sub); font-weight: 600; padding-bottom: 6px; text-transform: uppercase; }
-    .dia {
-      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 6px; min-height: 52px;
-    }
+    .cal-cab span { text-align: center; font-size: 11px; color: var(--fraco); font-weight: 600; letter-spacing: 1px; padding-bottom: 8px; }
+    .dia { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 3px 0 7px; min-height: 54px; }
     .dia .num {
-      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px;
+      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+      font: 450 18px var(--serif); font-variant-numeric: lining-nums tabular-nums; transition: background .2s, color .2s;
     }
-    .dia.fora .num { color: var(--sub); opacity: .45; }
-    .dia.hoje .num { color: var(--acento); font-weight: 700; }
-    .dia.sel .num { background: var(--txt); color: var(--bg); font-weight: 700; }
-    .dia.sel.hoje .num { background: var(--acento); color: #fff; }
-    .pontos { display: flex; gap: 3px; height: 8px; align-items: center; }
-    .ponto { width: 6px; height: 6px; border-radius: 50%; }
-    .ponto.cor { font-size: 9px; line-height: 1; width: auto; height: auto; color: var(--acento); }
+    .dia.fds .num { color: var(--sub); }
+    .dia.fora .num { color: var(--fraco); opacity: .5; }
+    .dia.hoje .num { color: var(--acento); font-weight: 650; box-shadow: inset 0 0 0 1.5px var(--acento); }
+    .dia.sel .num { background: var(--ink); color: var(--bg); font-weight: 600; box-shadow: none; }
+    .dia.sel.hoje .num { background: var(--acento); color: var(--acento-txt); }
+    .marcas { display: flex; gap: 4px; height: 7px; align-items: center; }
+    .m { width: 6px; height: 6px; border-radius: 50%; }
+    .m-par { position: relative; width: 10px; height: 6px; }
+    .m-par i { position: absolute; top: 0; width: 6px; height: 6px; border-radius: 50%; mix-blend-mode: var(--mistura); }
+    .m-par i:first-child { left: 0; } .m-par i:last-child { right: 0; }
 
-    .legenda { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--sub); margin: 10px 0 2px; flex-wrap: wrap; }
-    .legenda span { display: inline-flex; align-items: center; gap: 5px; }
+    .anima .dia { animation: surge .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 9ms); }
+    .anima .ev, .anima .destaque, .anima .grupo-dia { animation: surge .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 60ms); }
 
-    .secao-titulo { font-size: 13px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .3px; margin: 22px 4px 8px; }
-    .secao-titulo.primeira { margin-top: 18px; }
+    .legenda { display: flex; gap: 16px; justify-content: center; font-size: 12px; color: var(--sub); margin: 12px 0 0; flex-wrap: wrap; }
+    .legenda span { display: inline-flex; align-items: center; gap: 6px; }
 
-    .lista { display: grid; gap: 8px; }
+    .agenda-cab { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 2px 12px; }
+    .agenda-cab h3 { margin: 0; font: italic 500 24px var(--serif); letter-spacing: -.3px; }
+    .agenda-cab h3::first-letter { text-transform: uppercase; }
+    .agenda-cab button { font-size: 14px; font-weight: 600; color: var(--acento); display: inline-flex; align-items: center; gap: 4px; }
+
+    .lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .ev {
-      display: flex; gap: 12px; align-items: stretch; text-align: left; width: 100%;
-      background: var(--card); border-radius: var(--raio); padding: 12px 14px 12px 12px;
+      display: flex; gap: 14px; align-items: center; text-align: left; width: 100%;
+      background: var(--card); border-radius: var(--raio); padding: 14px 16px; box-shadow: var(--sombra);
+      transition: transform .15s;
     }
-    .ev .barra { width: 4px; border-radius: 4px; flex: none; }
-    .ev .hora { width: 50px; flex: none; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .ev .hora small { display: block; color: var(--sub); font-weight: 500; }
+    .ev:active { transform: scale(.985); }
+    .ev .hora { width: 48px; flex: none; text-align: left; }
+    .ev .hora b { display: block; font: 500 17px/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+    .ev .hora span { font-size: 12px; color: var(--sub); }
+    .ev .fio { width: 3px; align-self: stretch; border-radius: 3px; flex: none; }
     .ev .corpo { flex: 1; min-width: 0; }
-    .ev .titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-    .ev .meta { font-size: 13px; color: var(--sub); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .novo { font-size: 11px; font-weight: 700; color: #fff; background: var(--acento); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
-    .vazio { text-align: center; color: var(--sub); padding: 26px 10px; background: var(--card); border-radius: var(--raio); font-size: 15px; }
+    .ev .titulo { font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ev .meta { font-size: 13px; color: var(--sub); margin-top: 3px; display: flex; gap: 10px; overflow: hidden; white-space: nowrap; }
+    .ev .meta span { display: inline-flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; }
+    .ev .meta svg.ic { width: 13px; height: 13px; }
+    .novo { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--acento-txt); background: var(--acento); border-radius: 999px; padding: 2px 7px; margin-left: 8px; vertical-align: 2px; }
+    .vazio {
+      text-align: center; color: var(--sub); padding: 30px 20px; border-radius: var(--raio);
+      border: 1.5px dashed var(--linha); font-size: 15px;
+    }
+    .vazio b { display: block; font: italic 500 20px var(--serif); color: var(--ink); margin-bottom: 4px; }
 
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px; scrollbar-width: none; }
+    /* Próximos */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      flex: none; padding: 8px 14px; border-radius: 99px; background: var(--card); border: 1px solid var(--linha);
-      font-size: 14px; font-weight: 500; white-space: nowrap;
+      flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 999px;
+      background: var(--card); box-shadow: var(--sombra); font-size: 14px; font-weight: 500; white-space: nowrap;
     }
-    .chip.on { background: var(--txt); color: var(--bg); border-color: var(--txt); }
+    .chip.on { background: var(--ink); color: var(--bg); }
+    .mes-sep { font: italic 500 22px var(--serif); margin: 30px 2px 6px; letter-spacing: -.3px; }
+    .mes-sep::first-letter { text-transform: uppercase; }
+    .grupo-dia { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+    .gd-data { text-align: center; padding-top: 8px; }
+    .gd-data b { display: block; font: 500 28px/1 var(--serif); font-variant-numeric: lining-nums; }
+    .gd-data span { font-size: 12px; color: var(--sub); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+    .gd-data.hoje b, .gd-data.hoje span { color: var(--acento); }
 
     /* Ajustes */
-    .grupo { background: var(--card); border-radius: var(--raio); overflow: hidden; }
-    .linha { display: flex; align-items: center; gap: 12px; padding: 13px 16px; min-height: 50px; }
+    .casal-card {
+      background: var(--card); border-radius: 24px; padding: 26px 20px; text-align: center; box-shadow: var(--sombra); margin-bottom: 8px;
+    }
+    .casal-card .par-av { --t: 64px; }
+    .casal-card .par-av .av { --t: 64px; box-shadow: 0 0 0 3px var(--card); }
+    .casal-card h3 { margin: 14px 0 2px; font: italic 500 26px var(--serif); letter-spacing: -.4px; }
+    .casal-card p { margin: 0; color: var(--sub); font-size: 14px; }
+    .secao-titulo { font-size: 12px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: 1.1px; margin: 26px 6px 10px; }
+    .grupo { background: var(--card); border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); }
+    .linha { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 54px; }
     .linha + .linha { border-top: 1px solid var(--linha); }
-    .linha .rot { flex: 1; }
+    .linha > svg.ic { color: var(--sub); }
+    .linha .rot { flex: 1; min-width: 0; }
     .linha .rot small { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; }
-    .linha input[type=text] { border: 0; background: transparent; text-align: right; flex: 1; min-width: 0; outline: none; }
-    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; }
-    .cores { display: flex; gap: 10px; flex-wrap: wrap; padding: 4px 16px 14px; }
-    .cor-op { width: 32px; height: 32px; border-radius: 50%; border: 3px solid transparent; outline: 2px solid transparent; }
-    .cor-op.on { border-color: var(--card); outline-color: var(--txt); }
-    .nota { font-size: 13px; color: var(--sub); margin: 8px 4px 0; }
+    .linha input[type=text] { border: 0; background: transparent; flex: 1; min-width: 0; outline: none; font-weight: 500; }
+    .cores { display: flex; gap: 12px; flex-wrap: wrap; padding: 2px 16px 16px; }
+    .cor-op { width: 30px; height: 30px; border-radius: 50%; transition: transform .15s; }
+    .cor-op.on { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink); }
+    .cor-op:active { transform: scale(.9); }
+    .nota { font-size: 13px; color: var(--sub); margin: 10px 6px 0; }
 
-    /* Navegação */
-    .fab {
-      position: fixed; right: 20px; bottom: calc(var(--nav) + 18px + env(safe-area-inset-bottom)); z-index: 6;
-      width: 58px; height: 58px; border-radius: 50%; background: var(--acento); color: #fff;
-      font-size: 32px; font-weight: 300; display: grid; place-items: center;
-      box-shadow: 0 8px 24px rgba(225, 29, 72, .35);
+    /* Doca de navegação */
+    .doca {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20;
+      display: flex; align-items: center; gap: 4px; padding: 6px;
+      background: color-mix(in srgb, var(--card) 82%, transparent);
+      backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-radius: 999px; box-shadow: var(--sombra-forte); border: 1px solid color-mix(in srgb, var(--linha) 70%, transparent);
     }
-    .abas {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding-bottom: env(safe-area-inset-bottom);
-      background: color-mix(in srgb, var(--card) 85%, transparent);
-      backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-top: 1px solid var(--linha);
+    .aba {
+      position: relative; height: 50px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; gap: 8px;
+      color: var(--sub); font-size: 14px; font-weight: 600; transition: background .2s, color .2s;
     }
-    .aba { height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--sub); position: relative; }
-    .aba .ic { font-size: 22px; filter: grayscale(1); opacity: .7; }
-    .aba.on { color: var(--acento); font-weight: 600; }
-    .aba.on .ic { filter: none; opacity: 1; }
-    .aba .bolha { position: absolute; top: 8px; left: calc(50% + 8px); min-width: 18px; height: 18px; border-radius: 9px; background: var(--acento); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; }
+    .aba span { display: none; }
+    .aba.on { background: var(--ink); color: var(--bg); }
+    .aba.on span { display: inline; }
+    .aba .bolha {
+      position: absolute; top: 5px; left: 24px; min-width: 17px; height: 17px; border-radius: 9px; padding: 0 5px;
+      background: var(--acento); color: var(--acento-txt); font-size: 10px; font-weight: 700; display: grid !important; place-items: center;
+      box-shadow: 0 0 0 2px var(--card);
+    }
+    .aba .bolha[hidden] { display: none !important; }
+    .mais {
+      width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; margin-left: 4px;
+      background: var(--acento); color: var(--acento-txt); box-shadow: 0 6px 18px color-mix(in srgb, var(--acento) 45%, transparent);
+      transition: transform .15s;
+    }
+    .mais:active { transform: scale(.92); }
+    .mais svg.ic { width: 24px; height: 24px; stroke-width: 2.2; }
 
-    /* Folha de evento (dialog) */
+    /* Folha de evento */
     dialog {
-      border: 0; padding: 0; color: var(--txt); background: var(--bg);
+      border: 0; padding: 0; color: var(--ink); background: var(--bg);
       width: 100%; max-width: 560px; max-height: 94dvh; margin: auto auto 0;
-      border-radius: 20px 20px 0 0;
+      border-radius: 28px 28px 0 0; box-shadow: var(--sombra-forte);
     }
-    @media (min-width: 600px) { dialog { margin: auto; border-radius: 20px; } }
-    dialog[open] { animation: subir .25s ease-out; }
-    dialog::backdrop { background: rgba(0, 0, 0, .35); }
-    @keyframes subir { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+    @media (min-width: 640px) { dialog { margin: auto; border-radius: 28px; } }
+    dialog[open] { animation: sobe .32s cubic-bezier(.2, .8, .2, 1); }
+    dialog::backdrop { background: rgba(30, 15, 12, .4); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+    @keyframes sobe { from { transform: translateY(60px); opacity: .4; } to { transform: none; opacity: 1; } }
     .folha-topo {
       position: sticky; top: 0; z-index: 2; background: var(--bg);
-      display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
-      border-bottom: 1px solid var(--linha);
+      display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px;
     }
-    .folha-topo h2 { margin: 0; font-size: 17px; }
-    .folha-topo button { color: var(--acento); font-size: 17px; min-width: 70px; }
-    .folha-topo button:last-child { font-weight: 700; text-align: right; }
-    .folha { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+    .folha-topo .alca { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 38px; height: 5px; border-radius: 3px; background: var(--linha); }
+    .folha-topo h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--sub); }
+    .folha-topo button { font-size: 16px; min-width: 76px; }
+    #ev-cancelar { text-align: left; color: var(--sub); }
+    #ev-salvar { text-align: center; font-weight: 700; background: var(--ink); color: var(--bg); border-radius: 999px; height: 36px; min-width: 0; padding: 0 18px; }
+    .folha { padding: 4px 18px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
     .folha .titulo-in {
-      width: 100%; border: 0; background: var(--card); border-radius: var(--raio); padding: 14px 16px; font-size: 18px; font-weight: 600; outline: none;
+      width: 100%; border: 0; background: transparent; padding: 6px 2px 10px; outline: none;
+      font: 500 28px/1.15 var(--serif); letter-spacing: -.5px; border-bottom: 1.5px solid var(--linha);
     }
-    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--linha); border-radius: 10px; padding: 2px; }
-    .seg button { padding: 9px 4px; border-radius: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .seg button.on { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .folha .titulo-in:focus { border-bottom-color: var(--acento); }
+    .folha .titulo-in::placeholder { color: var(--fraco); font-style: italic; }
+    .rotulo { font-size: 12px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: 1px; margin: 0 4px -8px; }
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+    .seg button {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 16px;
+      background: var(--card); box-shadow: var(--sombra); font-size: 13px; font-weight: 600; color: var(--sub);
+      border: 1.5px solid transparent; transition: border-color .15s, color .15s;
+    }
+    .seg button .par-av { --t: 26px; }
+    .seg button .av { --t: 26px; box-shadow: 0 0 0 2px var(--card); }
+    .seg button.on { border-color: var(--ink); color: var(--ink); }
+    .dica { font-size: 13px; color: var(--sub); background: var(--card); border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; box-shadow: var(--sombra); }
+    .dica svg.ic { color: var(--acento); }
+    .folha .chips { margin: 0 -18px; padding-left: 18px; padding-right: 18px; }
     .datas { display: flex; gap: 6px; margin-left: auto; }
     .datas input[type=date] { width: 136px; }
     .datas input[type=time] { width: 98px; }
     .linha input[type=date], .linha input[type=time] {
-      min-width: 0; text-align: center; border: 0; background: var(--linha); border-radius: 8px; padding: 6px 10px; min-height: 36px; -webkit-appearance: none; appearance: none;
+      min-width: 0; text-align: center; border: 0; background: var(--bg-2); border-radius: 10px; padding: 6px 10px; min-height: 38px;
+      -webkit-appearance: none; appearance: none; font-variant-numeric: tabular-nums;
     }
     .linha textarea, .linha .in-livre { flex: 1; border: 0; background: transparent; outline: none; resize: none; min-width: 0; }
     .interruptor { position: relative; width: 51px; height: 31px; flex: none; }
     .interruptor input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; z-index: 1; cursor: pointer; }
     .interruptor span { position: absolute; inset: 0; border-radius: 99px; background: var(--linha); transition: .2s; }
     .interruptor span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: .2s; }
-    .interruptor input:checked + span { background: #34c759; }
+    .interruptor input:checked + span { background: var(--acento); }
     .interruptor input:checked + span::after { transform: translateX(20px); }
-    .rodape-folha { font-size: 13px; color: var(--sub); text-align: center; }
+    .rodape-folha { font-size: 13px; color: var(--sub); text-align: center; margin: 0; }
+    .btn-excluir { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--perigo); font-weight: 600; padding: 12px; }
 
     .toast {
-      position: fixed; left: 50%; bottom: calc(var(--nav) + 90px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-      background: var(--txt); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 50;
-      max-width: calc(100% - 40px); text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.2);
+      position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; z-index: 60;
+      max-width: calc(100% - 40px); text-align: center; box-shadow: var(--sombra-forte); animation: surge .3s both;
     }
-    .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--linha); border-top-color: var(--acento); animation: gira .8s linear infinite; }
-    @keyframes gira { to { transform: rotate(360deg); } }
+
+    /* Computador: calendário e agenda lado a lado */
+    @media (min-width: 900px) {
+      .casca { padding: 0 40px; }
+      .topo { padding-top: 34px; }
+      .topo h1 { font-size: 52px; }
+      #tela-cal { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+      #tela-cal .col-dir { position: sticky; top: 24px; }
+      #tela-cal .agenda-cab { margin-top: 0; }
+      .dia { min-height: 70px; }
+      .dia .num { width: 44px; height: 44px; font-size: 20px; }
+      #tela-prox, #tela-aj { max-width: 640px; }
+      .chips { margin: 0; padding-left: 0; padding-right: 0; }
+      .aba span { display: inline; }
+    }
   </style>
 </head>
 <body>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-aj" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-esq" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></symbol>
+    <symbol id="i-dir" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 4.5h14v15H5zM8.5 9h7M8.5 12.5h7M8.5 16h4"/></symbol>
+    <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-sair" viewBox="0 0 24 24"><path d="M14 4.5h4.5v15H14M10 8l-4 4 4 4M6 12h10"/></symbol>
+    <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-celular" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></symbol>
+  </svg>
+
+  <!-- Marca reutilizada -->
+  <template id="tpl-marca">
+    <svg class="marca-svg" viewBox="0 0 92 64" aria-hidden="true">
+      <circle class="b" cx="30" cy="32" r="28"/>
+      <circle class="a" cx="62" cy="32" r="28"/>
+      <path class="i" d="M46 9.02A28 28 0 0 1 46 54.98 28 28 0 0 1 46 9.02Z"/>
+    </svg>
+  </template>
+
   <!-- Carregando -->
   <section id="carregando" class="tela-cheia">
-    <img src="icons/icon-192.png" alt="">
-    <div class="spinner" style="margin-top:18px"></div>
+    <div class="slot-marca carregando-marca"></div>
   </section>
 
   <!-- Login -->
   <section id="login" class="tela-cheia" hidden>
-    <img src="icons/icon-192.png" alt="">
+    <div class="slot-marca"></div>
     <h1>Nós Dois</h1>
-    <p>O calendário de vocês dois. Marquem compromissos e fiquem sabendo na hora quando o outro adicionar algo.</p>
+    <p>O calendário de vocês dois. Marquem os compromissos e saibam na hora quando o outro adicionar algo.</p>
     <div class="acoes">
-      <button id="btn-entrar" class="btn largo">Entrar com Google</button>
+      <button id="btn-entrar" class="btn largo claro">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Continuar com Google
+      </button>
       <p id="login-erro" class="erro" hidden></p>
     </div>
+    <div class="rodape">Feito para dois.</div>
   </section>
 
-  <!-- Parear (criar ou entrar num calendário) -->
+  <!-- Parear -->
   <section id="parear" class="tela-cheia" hidden>
-    <img src="icons/icon-192.png" alt="">
+    <div class="slot-marca"></div>
     <div id="parear-convite" hidden>
-      <h1>Você foi convidado(a)</h1>
-      <p id="parear-convite-txt" style="margin:10px auto 0"></p>
-      <div class="acoes" style="margin:22px auto 0">
-        <button id="btn-aceitar" class="btn largo">Entrar no calendário</button>
-        <button id="btn-recusar" class="btn sec largo">Agora não</button>
+      <h2>Você recebeu<br><em>um convite</em></h2>
+      <p id="parear-convite-txt"></p>
+      <div class="acoes">
+        <button id="btn-aceitar" class="btn acento largo">Entrar no calendário</button>
+        <button id="btn-recusar" class="btn claro largo">Agora não</button>
       </div>
     </div>
     <div id="parear-novo">
-      <h1>Olá, <span id="parear-nome"></span>!</h1>
-      <p style="margin:10px auto 0">Crie o calendário de vocês e mande o convite para o seu amor. Ou, se recebeu um convite, cole o link abaixo.</p>
-      <div class="acoes" style="margin:22px auto 0">
-        <button id="btn-criar" class="btn largo">Criar nosso calendário</button>
+      <h2>Olá, <em id="parear-nome"></em></h2>
+      <p>Crie o calendário de vocês e mande o convite para o seu amor. Se você recebeu um convite, cole o link abaixo.</p>
+      <div class="acoes">
+        <button id="btn-criar" class="btn acento largo">Criar nosso calendário</button>
         <div class="ou">ou</div>
         <div class="campo-convite">
-          <input id="in-convite" placeholder="Cole o link do convite" autocomplete="off" autocapitalize="off">
-          <button id="btn-usar-convite" class="btn sec">Entrar</button>
+          <input id="in-convite" placeholder="Link do convite" autocomplete="off" autocapitalize="off">
+          <button id="btn-usar-convite" class="btn">Entrar</button>
         </div>
       </div>
     </div>
     <p id="parear-erro" class="erro" hidden></p>
-    <button id="btn-sair-parear" class="link" style="margin-top:18px">Sair</button>
+    <button id="btn-sair-parear" class="rodape link" style="color:var(--sub)">Sair da conta</button>
   </section>
 
   <!-- App -->
   <div id="app" hidden>
-    <header class="topo">
-      <h1 id="topo-titulo"></h1>
-      <span id="topo-cal" style="display:flex;align-items:center;gap:2px">
-        <button id="btn-hoje" class="pilula">Hoje</button>
-        <button id="btn-ant" class="icone-btn" aria-label="Mês anterior">‹</button>
-        <button id="btn-prox" class="icone-btn" aria-label="Próximo mês">›</button>
-      </span>
-    </header>
-
-    <main>
-      <!-- Calendário -->
-      <section id="tela-cal">
-        <div id="aviso-convite" class="aviso" hidden>
-          <div><strong>Falta o seu par 💌</strong>Mande o convite para os dois verem o mesmo calendário.</div>
-          <button class="btn" data-acao="convidar" style="min-height:38px;padding:0 14px">Convidar</button>
-        </div>
-        <div id="aviso-notif" class="aviso" hidden>
-          <div><strong>Ative as notificações 🔔</strong>Para saber na hora quando um evento novo for marcado.</div>
-          <button class="btn" data-acao="ir-ajustes" style="min-height:38px;padding:0 14px">Ativar</button>
-        </div>
-        <div class="cal" id="cal">
-          <div class="cal-cab"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
-          <div class="cal-grade" id="cal-grade"></div>
-        </div>
-        <div class="legenda" id="legenda"></div>
-        <div class="secao-titulo" id="dia-titulo"></div>
-        <div class="lista" id="dia-lista"></div>
-      </section>
-
-      <!-- Próximos -->
-      <section id="tela-prox" hidden>
-        <div class="chips" id="filtros"></div>
-        <div id="prox-lista"></div>
-      </section>
-
-      <!-- Ajustes -->
-      <section id="tela-aj" hidden>
-        <div class="secao-titulo primeira">Você</div>
-        <div class="grupo">
-          <div class="linha">
-            <div class="avatar" id="aj-avatar"></div>
-            <input type="text" id="aj-nome" maxlength="30" placeholder="Seu nome" style="text-align:left">
-          </div>
-          <div class="cores" id="aj-cores"></div>
-        </div>
-        <p class="nota">Sua cor marca os eventos só seus. Eventos de vocês dois aparecem com ❤️.</p>
-
-        <div class="secao-titulo">Seu par</div>
-        <div class="grupo" id="aj-par"></div>
-
-        <div class="secao-titulo">Notificações</div>
-        <div class="grupo">
-          <div class="linha">
-            <div class="rot">Neste iPhone<small id="aj-notif-status"></small></div>
-            <button id="aj-notif-btn" class="link"></button>
-          </div>
-          <div class="linha" id="aj-notif-teste-linha" hidden>
-            <div class="rot">Enviar notificação de teste</div>
-            <button id="aj-notif-teste" class="link">Testar</button>
+    <div class="casca">
+      <header class="topo">
+        <div class="topo-casal" id="topo-casal"></div>
+        <div class="topo-linha">
+          <h1 id="topo-titulo"></h1>
+          <div class="nav-mes" id="nav-mes">
+            <button id="btn-hoje" class="pilula-hoje">Hoje</button>
+            <button id="btn-ant" class="redondo" aria-label="Mês anterior"><svg class="ic"><use href="#i-esq"/></svg></button>
+            <button id="btn-prox" class="redondo" aria-label="Próximo mês"><svg class="ic"><use href="#i-dir"/></svg></button>
           </div>
         </div>
-        <p class="nota" id="aj-notif-nota"></p>
+      </header>
 
-        <div class="secao-titulo">Aplicativo</div>
-        <div class="grupo">
-          <div class="linha" id="aj-instalar" hidden>
-            <div class="rot">Instalar no iPhone<small>No Safari: botão Compartilhar (quadrado com seta ↑) → <b>Adicionar à Tela de Início</b>. Depois abra pelo ícone.</small></div>
+      <main>
+        <!-- Calendário -->
+        <section id="tela-cal">
+          <div class="col-esq">
+            <div id="aviso-convite" class="aviso" hidden>
+              <span class="ic-bolha"><svg class="ic"><use href="#i-link"/></svg></span>
+              <div><strong>Falta o seu par</strong>Mande o convite para os dois verem o mesmo calendário.</div>
+              <button class="btn acento peq" data-acao="convidar">Convidar</button>
+            </div>
+            <div id="aviso-notif" class="aviso" hidden>
+              <span class="ic-bolha"><svg class="ic"><use href="#i-sino"/></svg></span>
+              <div><strong>Ative as notificações</strong>Para saber na hora quando algo novo for marcado.</div>
+              <button class="btn acento peq" data-acao="ir-ajustes">Ativar</button>
+            </div>
+            <div id="destaque"></div>
+            <div class="cal" id="cal">
+              <div class="cal-cab"><span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span></div>
+              <div class="cal-grade" id="cal-grade"></div>
+            </div>
+            <div class="legenda" id="legenda"></div>
           </div>
-          <div class="linha">
-            <div class="rot">Conta<small id="aj-email"></small></div>
-            <button id="btn-sair" class="link" style="color:var(--perigo)">Sair</button>
+          <div class="col-dir">
+            <div class="agenda-cab">
+              <h3 id="dia-titulo"></h3>
+              <button data-acao="novo-no-dia"><svg class="ic" style="width:16px;height:16px"><use href="#i-mais"/></svg>Adicionar</button>
+            </div>
+            <div class="lista" id="dia-lista"></div>
           </div>
-        </div>
-        <p class="nota" style="text-align:center;margin-top:18px">Nós Dois · feito com ❤️</p>
-      </section>
-    </main>
+        </section>
 
-    <button class="fab" id="fab" aria-label="Novo evento">＋</button>
+        <!-- Próximos -->
+        <section id="tela-prox" hidden>
+          <div class="chips" id="filtros"></div>
+          <div id="prox-lista"></div>
+        </section>
 
-    <nav class="abas">
-      <button class="aba on" data-aba="cal"><span class="ic">📅</span>Calendário</button>
-      <button class="aba" data-aba="prox"><span class="ic">📋</span>Próximos<span class="bolha" id="bolha-novos" hidden></span></button>
-      <button class="aba" data-aba="aj"><span class="ic">⚙️</span>Ajustes</button>
+        <!-- Ajustes -->
+        <section id="tela-aj" hidden>
+          <div class="casal-card" id="aj-casal"></div>
+
+          <div class="secao-titulo">Você</div>
+          <div class="grupo">
+            <div class="linha">
+              <span id="aj-avatar"></span>
+              <input type="text" id="aj-nome" maxlength="30" placeholder="Seu nome">
+            </div>
+            <div class="cores" id="aj-cores"></div>
+          </div>
+          <p class="nota">Sua cor marca os eventos só seus. Os de vocês dois aparecem com as duas cores.</p>
+
+          <div id="aj-par-bloco">
+            <div class="secao-titulo">Convite</div>
+            <div class="grupo">
+              <div class="linha">
+                <svg class="ic"><use href="#i-link"/></svg>
+                <div class="rot">Link do convite<small>Quem abrir e entrar com o Google passa a ver o mesmo calendário.</small></div>
+                <button class="link" data-acao="convidar">Enviar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="secao-titulo">Notificações</div>
+          <div class="grupo">
+            <div class="linha">
+              <svg class="ic"><use href="#i-sino"/></svg>
+              <div class="rot">Neste aparelho<small id="aj-notif-status"></small></div>
+              <button id="aj-notif-btn" class="link"></button>
+            </div>
+            <div class="linha" id="aj-notif-teste-linha" hidden>
+              <svg class="ic"><use href="#i-celular"/></svg>
+              <div class="rot">Notificação de teste</div>
+              <button id="aj-notif-teste" class="link">Enviar</button>
+            </div>
+          </div>
+          <p class="nota" id="aj-notif-nota"></p>
+
+          <div class="secao-titulo">Aplicativo</div>
+          <div class="grupo">
+            <div class="linha" id="aj-instalar" hidden>
+              <svg class="ic"><use href="#i-celular"/></svg>
+              <div class="rot">Instalar no iPhone<small>No Safari: botão Compartilhar (quadrado com seta ↑) → <b>Adicionar à Tela de Início</b>. Depois abra pelo ícone.</small></div>
+            </div>
+            <div class="linha">
+              <svg class="ic"><use href="#i-sair"/></svg>
+              <div class="rot">Conta<small id="aj-email"></small></div>
+              <button id="btn-sair" class="link" style="color:var(--perigo)">Sair</button>
+            </div>
+          </div>
+          <p class="nota" style="text-align:center;margin-top:28px;font-family:var(--serif);font-style:italic">Nós Dois</p>
+        </section>
+      </main>
+    </div>
+
+    <nav class="doca">
+      <button class="aba on" data-aba="cal" aria-label="Calendário"><svg class="ic"><use href="#i-cal"/></svg><span>Calendário</span></button>
+      <button class="aba" data-aba="prox" aria-label="Próximos"><svg class="ic"><use href="#i-lista"/></svg><span>Próximos</span><b class="bolha" id="bolha-novos" hidden></b></button>
+      <button class="aba" data-aba="aj" aria-label="Ajustes"><svg class="ic"><use href="#i-aj"/></svg><span>Ajustes</span></button>
+      <button class="mais" id="fab" aria-label="Novo evento"><svg class="ic"><use href="#i-mais"/></svg></button>
     </nav>
   </div>
 
@@ -373,19 +584,23 @@
   <dialog id="dlg">
     <form id="form-ev" method="dialog" novalidate>
       <div class="folha-topo">
-        <button type="button" id="ev-cancelar" style="text-align:left">Cancelar</button>
+        <span class="alca"></span>
+        <button type="button" id="ev-cancelar">Cancelar</button>
         <h2 id="ev-cab">Novo evento</h2>
         <button type="submit" id="ev-salvar">Salvar</button>
       </div>
       <div class="folha">
         <input class="titulo-in" id="ev-titulo" maxlength="120" placeholder="O que vai rolar?" autocomplete="off">
 
+        <div class="rotulo" id="ev-quem-rot">De quem é</div>
         <div class="seg" id="ev-quem"></div>
+        <div class="dica" id="ev-quem-dica" hidden><svg class="ic"><use href="#i-coracao"/></svg>Quando seu par entrar, dá para marcar eventos de vocês dois.</div>
 
         <div class="chips" id="ev-cats"></div>
 
         <div class="grupo">
           <div class="linha">
+            <svg class="ic"><use href="#i-relogio"/></svg>
             <div class="rot">Dia inteiro</div>
             <label class="interruptor"><input type="checkbox" id="ev-diaint"><span></span></label>
           </div>
@@ -400,19 +615,27 @@
         </div>
 
         <div class="grupo">
-          <div class="linha"><span>📍</span><input class="in-livre" id="ev-local" maxlength="120" placeholder="Local" autocomplete="off"></div>
-          <div class="linha" style="align-items:flex-start"><span>📝</span><textarea id="ev-notas" rows="3" maxlength="1000" placeholder="Observações"></textarea></div>
+          <div class="linha"><svg class="ic"><use href="#i-pin"/></svg><input class="in-livre" id="ev-local" maxlength="120" placeholder="Local" autocomplete="off"></div>
+          <div class="linha" style="align-items:flex-start"><svg class="ic" style="margin-top:2px"><use href="#i-nota"/></svg><textarea id="ev-notas" rows="3" maxlength="1000" placeholder="Observações"></textarea></div>
         </div>
 
         <p class="erro" id="ev-erro" hidden style="margin:0;text-align:center"></p>
         <p class="rodape-folha" id="ev-rodape"></p>
-        <button type="button" class="btn perigo largo" id="ev-excluir" hidden>Excluir evento</button>
+        <button type="button" class="btn-excluir" id="ev-excluir" hidden><svg class="ic"><use href="#i-lixo"/></svg>Excluir evento</button>
       </div>
     </form>
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
 
+  <script>
+    // Coloca a marca (dois círculos) em todos os lugares reservados.
+    document.querySelectorAll('.slot-marca').forEach((s) => s.replaceWith(Object.assign(
+      document.getElementById('tpl-marca').content.firstElementChild.cloneNode(true),
+      {}
+    )));
+    document.querySelector('#carregando .marca-svg')?.classList.add('carregando-marca');
+  </script>
   <script src="config.js"></script>
   <script type="module">
     /* =========================================================
@@ -456,9 +679,9 @@
     /* =========================================================
        CONSTANTES E UTILITÁRIOS
     ========================================================= */
-    const CORES = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#14b8a6', '#6366f1', '#f97316', '#64748b'];
+    const CORES = ['#5b7fdb', '#e0607e', '#3fa58a', '#e5a03a', '#8e6cd8', '#d9583b', '#2e9bb0', '#c2577f', '#7a9a3a', '#6b7a8f'];
     const CATS = [
-      { e: '', n: 'Sem categoria' }, { e: '🍽️', n: 'Comida' }, { e: '🎬', n: 'Rolê' }, { e: '✈️', n: 'Viagem' },
+      { e: '', n: 'Nenhuma' }, { e: '🍽️', n: 'Comida' }, { e: '🎬', n: 'Rolê' }, { e: '✈️', n: 'Viagem' },
       { e: '🏥', n: 'Saúde' }, { e: '💼', n: 'Trabalho' }, { e: '👨‍👩‍👧', n: 'Família' }, { e: '🎉', n: 'Festa' },
       { e: '🏠', n: 'Casa' }, { e: '🏋️', n: 'Treino' }, { e: '🎂', n: 'Aniversário' },
     ];
@@ -471,24 +694,26 @@
     const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const deYmd = (s) => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d); };
     const somaDias = (s, n) => { const d = deYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+    const difDias = (a, b) => Math.round((deYmd(b) - deYmd(a)) / 864e5);
     const hoje = () => ymd(new Date());
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const ic = (nome, estilo = '') => `<svg class="ic" ${estilo ? `style="${estilo}"` : ''}><use href="#i-${nome}"/></svg>`;
 
     function nomeDia(s) {
       const h = hoje();
-      if (s === h) return 'Hoje';
-      if (s === somaDias(h, 1)) return 'Amanhã';
-      if (s === somaDias(h, -1)) return 'Ontem';
+      if (s === h) return 'hoje';
+      if (s === somaDias(h, 1)) return 'amanhã';
+      if (s === somaDias(h, -1)) return 'ontem';
       const d = deYmd(s);
-      const ano = d.getFullYear() !== new Date().getFullYear() ? ` de ${d.getFullYear()}` : '';
-      return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}${ano}`;
+      return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
     }
     const curtoDia = (s) => { const d = deYmd(s); return `${d.getDate()} ${MESES_C[d.getMonth()]}`; };
 
     let toastTimer;
     function toast(msg, ms = 2600) {
       const t = $('#toast');
+      t.hidden = true; void t.offsetWidth;
       t.textContent = msg; t.hidden = false;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => (t.hidden = true), ms);
@@ -498,12 +723,18 @@
       for (const id of ['carregando', 'login', 'parear', 'app']) $('#' + id).hidden = id !== tela;
     }
 
+    function animar(el) {
+      if (!el) return;
+      el.classList.remove('anima'); void el.offsetWidth; el.classList.add('anima');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('anima'), 1200);
+    }
+
     /* =========================================================
        ESTADO
     ========================================================= */
-    let eu = null;          // usuário do Firebase
+    let eu = null;
     let casalId = null;
-    let casal = null;       // { membros, info: { uid: { nome, foto, cor } } }
+    let casal = null;
     let eventos = new Map();
     let carregouEventos = false;
     let unsub = { user: null, casal: null, eventos: null };
@@ -513,7 +744,6 @@
     let aba = 'cal';
     let filtro = 'todos';
 
-    // Parâmetros da URL: convite e evento (aberto a partir da notificação).
     const params = new URLSearchParams(location.search);
     if (params.get('convite')) sessionStorage.setItem('convite', params.get('convite'));
     let eventoPendente = params.get('evento');
@@ -524,6 +754,15 @@
     const nome = (uid) => (info(uid).nome || 'Alguém').split(' ')[0];
     const cor = (uid) => info(uid).cor || (uid === casal?.criadoPor ? CORES[0] : CORES[1]);
     const juntos = (ev) => (ev.participantes || []).length >= 2;
+
+    function av(uid, t) {
+      const i = info(uid);
+      const est = t ? `--t:${t}px;` : '';
+      return i.foto
+        ? `<img class="av" src="${esc(i.foto)}" alt="" referrerpolicy="no-referrer" style="${est}">`
+        : `<span class="av" style="${est}background:${cor(uid)}">${esc((nome(uid)[0] || '?').toUpperCase())}</span>`;
+    }
+    const parAv = (uids, t) => `<span class="par-av" style="${t ? `--t:${t}px` : ''}">${uids.map((u) => av(u, t)).join('')}</span>`;
 
     /* =========================================================
        LOGIN
@@ -579,7 +818,7 @@
     }
 
     /* =========================================================
-       CASAL (criar / convidar / entrar)
+       CASAL
     ========================================================= */
     function trocarCasal(id) {
       unsub.casal?.(); unsub.eventos?.();
@@ -595,16 +834,20 @@
         if (!casal.membros.includes(eu.uid)) { telaParear(); return; }
         if (!localStorage.getItem('desde')) localStorage.setItem('desde', String(Date.now()));
         if (!unsub.eventos && !s.metadata.hasPendingWrites) ouvirEventos(id);
-        if ($('#app').hidden) { mostrar('app'); verificarConviteSobrando(); sincronizarInscricao(); }
-        renderTudo();
+        if ($('#app').hidden) {
+          mostrar('app'); verificarConviteSobrando(); sincronizarInscricao();
+          renderTudo(); animar($('#tela-cal'));
+        } else renderTudo();
       }, (e) => erroFatal(e));
     }
 
     function ouvirEventos(id) {
       unsub.eventos = onSnapshot(collection(db, 'casais', id, 'eventos'), (s) => {
+        const primeiraVez = !carregouEventos;
         eventos = new Map(s.docs.map((d) => [d.id, { id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }]));
         carregouEventos = true;
         if (casal) renderTudo();
+        if (primeiraVez) animar($('#tela-' + aba));
         abrirPendente();
       }, (e) => erroFatal(e));
     }
@@ -618,7 +861,7 @@
     async function telaParear() {
       mostrar('parear');
       $('#parear-erro').hidden = true;
-      $('#parear-nome').textContent = (eu.displayName || '').split(' ')[0] || 'você';
+      $('#parear-nome').textContent = ((eu.displayName || '').split(' ')[0] || 'você') + '.';
       const convite = idDoConvite(sessionStorage.getItem('convite'));
       $('#parear-convite').hidden = !convite;
       $('#parear-novo').hidden = !!convite;
@@ -646,7 +889,8 @@
     }
 
     $('#btn-criar').addEventListener('click', async (ev) => {
-      ev.target.disabled = true;
+      const b0 = ev.currentTarget;
+      b0.disabled = true;
       try {
         const ref = doc(collection(db, 'casais'));
         const b = writeBatch(db);
@@ -656,7 +900,7 @@
         localStorage.setItem('desde', String(Date.now()));
       } catch (e) {
         erroParear('Não foi possível criar: ' + (e.code || e.message));
-      } finally { ev.target.disabled = false; }
+      } finally { b0.disabled = false; }
     });
 
     async function entrar(id) {
@@ -677,7 +921,7 @@
         await b.commit();
         sessionStorage.removeItem('convite');
         localStorage.setItem('desde', String(Date.now()));
-        toast('Pronto! Agora vocês compartilham o calendário ❤️');
+        toast('Pronto! Agora vocês compartilham o calendário');
       } catch (e) {
         erroParear(e.code === 'permission-denied' ? 'Não foi possível entrar nesse calendário.' : (e.message || e.code));
       }
@@ -700,17 +944,17 @@
 
     async function convidar() {
       const url = linkConvite();
-      const texto = `Vem pro nosso calendário ❤️ Abra no Safari, entre com sua conta Google e depois adicione à Tela de Início:`;
+      const texto = 'Vem pro nosso calendário ❤️ Abra no Safari, entre com sua conta Google e depois adicione à Tela de Início:';
       if (navigator.share) {
         try { await navigator.share({ title: 'Nós Dois', text: texto, url }); } catch { /* cancelado */ }
       } else {
         await navigator.clipboard?.writeText(url);
-        toast('Link do convite copiado!');
+        toast('Link do convite copiado');
       }
     }
 
     /* =========================================================
-       NOVIDADES (eventos do par que você ainda não abriu)
+       NOVIDADES
     ========================================================= */
     const chaveVistos = () => `vistos:${casalId}`;
     const vistos = () => new Set(JSON.parse(localStorage.getItem(chaveVistos()) || '[]'));
@@ -733,10 +977,7 @@
       if (a.diaInteiro !== b.diaInteiro) return a.diaInteiro ? -1 : 1;
       return (a.hora || '').localeCompare(b.hora || '') || a.titulo.localeCompare(b.titulo);
     }
-
-    function eventosDoDia(dia) {
-      return [...eventos.values()].filter((e) => e.data <= dia && dia <= (e.dataFim || e.data)).sort(ordenar);
-    }
+    const eventosDoDia = (dia) => [...eventos.values()].filter((e) => e.data <= dia && dia <= (e.dataFim || e.data)).sort(ordenar);
 
     function renderTudo() {
       if (!casal) return;
@@ -752,76 +993,104 @@
     }
 
     function renderTopo() {
-      $('#topo-cal').style.display = aba === 'cal' ? 'flex' : 'none';
+      const o = outro();
+      $('#topo-casal').innerHTML = o
+        ? `${parAv([eu.uid, o], 24)}<span>${esc(nome(eu.uid))} &amp; ${esc(nome(o))}</span>`
+        : `${parAv([eu.uid], 24)}<span>${esc(nome(eu.uid))}</span>`;
+      $('#nav-mes').style.display = aba === 'cal' ? '' : 'none';
       if (aba === 'cal') {
-        $('#topo-titulo').innerHTML = `${MESES[mes.getMonth()]}<small>${mes.getFullYear()}</small>`;
+        $('#topo-titulo').innerHTML = `<em>${MESES[mes.getMonth()]}</em><span class="ano">${mes.getFullYear()}</span>`;
       } else {
-        $('#topo-titulo').textContent = aba === 'prox' ? 'Próximos' : 'Ajustes';
+        $('#topo-titulo').innerHTML = aba === 'prox' ? 'Próximos' : 'Ajustes';
       }
     }
 
-    function pontos(lista) {
-      const tipos = [];
-      if (lista.some(juntos)) tipos.push('<span class="ponto cor">❤</span>');
+    function marcas(lista) {
+      const o = outro();
+      const out = [];
+      if (lista.some(juntos)) out.push(`<span class="m-par"><i style="background:${cor(eu.uid)}"></i><i style="background:${cor(o)}"></i></span>`);
       const donos = [...new Set(lista.filter((e) => !juntos(e)).map((e) => e.participantes[0]))];
-      for (const uid of donos.slice(0, 2)) tipos.push(`<span class="ponto" style="background:${cor(uid)}"></span>`);
-      return tipos.join('');
+      for (const uid of donos.slice(0, 2)) out.push(`<span class="m" style="background:${cor(uid)}"></span>`);
+      return out.join('');
+    }
+
+    function proximoJuntos() {
+      const h = hoje();
+      return [...eventos.values()].filter((e) => juntos(e) && (e.dataFim || e.data) >= h).sort(ordenar)[0];
+    }
+
+    function renderDestaque() {
+      const ev = outro() && proximoJuntos();
+      if (!ev) { $('#destaque').innerHTML = ''; return; }
+      const h = hoje();
+      const n = difDias(h, ev.data);
+      const [num, rot] = n <= 0 ? ['♥', ev.data < h ? 'agora' : 'hoje'] : n === 1 ? ['1', 'dia'] : [String(n), 'dias'];
+      const quando = `${nomeDia(ev.data < h ? h : ev.data)}${!ev.diaInteiro && ev.hora ? ` · ${ev.hora}` : ''}${ev.local ? ` · ${ev.local}` : ''}`;
+      $('#destaque').innerHTML = `<button class="destaque" data-ev="${ev.id}">
+        <div style="min-width:0;position:relative;z-index:1">
+          <div class="eyebrow">Próximo juntos</div>
+          <div class="tit">${ev.emoji ? esc(ev.emoji) + ' ' : ''}${esc(ev.titulo)}</div>
+          <div class="quando">${esc(quando.charAt(0).toUpperCase() + quando.slice(1))}</div>
+        </div>
+        <div class="contagem"><b>${num}</b><span>${rot}</span></div>
+      </button>`;
     }
 
     function renderCalendario() {
+      renderDestaque();
       const inicio = new Date(mes); inicio.setDate(1 - mes.getDay());
       const h = hoje();
       let html = '';
       for (let i = 0; i < 42; i++) {
         const d = new Date(inicio); d.setDate(inicio.getDate() + i);
-        if (i === 35 && d.getMonth() !== mes.getMonth()) break; // 5 semanas bastam
+        if (i === 35 && d.getMonth() !== mes.getMonth()) break;
         const s = ymd(d);
-        const cls = ['dia', d.getMonth() !== mes.getMonth() && 'fora', s === h && 'hoje', s === diaSel && 'sel'].filter(Boolean).join(' ');
-        html += `<button class="${cls}" data-dia="${s}"><span class="num">${d.getDate()}</span><span class="pontos">${pontos(eventosDoDia(s))}</span></button>`;
+        const cls = ['dia', d.getMonth() !== mes.getMonth() && 'fora', (d.getDay() === 0 || d.getDay() === 6) && 'fds', s === h && 'hoje', s === diaSel && 'sel'].filter(Boolean).join(' ');
+        html += `<button class="${cls}" data-dia="${s}" style="--i:${i}"><span class="num">${d.getDate()}</span><span class="marcas">${marcas(eventosDoDia(s))}</span></button>`;
       }
       $('#cal-grade').innerHTML = html;
 
       const o = outro();
       $('#legenda').innerHTML =
-        `<span><span class="ponto cor">❤</span>Juntos</span>` +
-        `<span><span class="ponto" style="background:${cor(eu.uid)}"></span>${esc(nome(eu.uid))}</span>` +
-        (o ? `<span><span class="ponto" style="background:${cor(o)}"></span>${esc(nome(o))}</span>` : '');
+        (o ? `<span><span class="m-par"><i style="background:${cor(eu.uid)}"></i><i style="background:${cor(o)}"></i></span>Juntos</span>` : '') +
+        `<span><span class="m" style="background:${cor(eu.uid)}"></span>${esc(nome(eu.uid))}</span>` +
+        (o ? `<span><span class="m" style="background:${cor(o)}"></span>${esc(nome(o))}</span>` : '');
 
       $('#dia-titulo').textContent = nomeDia(diaSel);
       const lista = eventosDoDia(diaSel);
       $('#dia-lista').innerHTML = lista.length
-        ? lista.map((e) => itemEvento(e, diaSel)).join('')
-        : `<div class="vazio">${carregouEventos ? 'Nada marcado. Toque em ＋ para adicionar.' : 'Carregando…'}</div>`;
+        ? lista.map((e, i) => itemEvento(e, diaSel, i)).join('')
+        : `<div class="vazio">${carregouEventos ? '<b>Dia livre</b>Toque em ＋ para marcar algo.' : 'Carregando…'}</div>`;
     }
 
-    function textoQuem(ev) {
-      if (juntos(ev)) return 'Juntos ❤️';
-      return ev.participantes[0] === eu.uid ? 'Só eu' : `Só ${nome(ev.participantes[0])}`;
-    }
-
-    function itemEvento(ev, dia) {
-      const barra = juntos(ev)
-        ? `linear-gradient(${ev.participantes.map(cor).join(',')})`
-        : cor(ev.participantes[0]);
-      let hora;
+    function itemEvento(ev, dia, i = 0) {
+      const ps = ev.participantes || [];
+      const fio = juntos(ev) ? `linear-gradient(${ps.map(cor).join(',')})` : cor(ps[0]);
       const multi = ev.dataFim && ev.dataFim !== ev.data;
-      if (ev.diaInteiro || (multi && dia && dia !== ev.data && dia !== ev.dataFim)) hora = '<small>dia todo</small>';
-      else if (multi && dia === ev.dataFim && dia !== ev.data) hora = `<small>até</small>${esc(ev.horaFim || '')}`;
-      else hora = `${esc(ev.hora || '')}${ev.horaFim && !multi ? `<small>${esc(ev.horaFim)}</small>` : ''}`;
-      const meta = [textoQuem(ev), multi ? `${curtoDia(ev.data)} – ${curtoDia(ev.dataFim)}` : '', ev.local].filter(Boolean).map(esc).join(' · ');
-      return `<button class="ev" data-ev="${ev.id}">
-        <span class="barra" style="background:${barra}"></span>
+      let hora;
+      if (ev.diaInteiro || (multi && dia !== ev.data && dia !== ev.dataFim)) hora = '<b>—</b><span>dia todo</span>';
+      else if (multi && dia === ev.dataFim && dia !== ev.data) hora = `<b>${esc(ev.horaFim || '—')}</b><span>termina</span>`;
+      else hora = `<b>${esc(ev.hora || '')}</b>${ev.horaFim && !multi ? `<span>${esc(ev.horaFim)}</span>` : ''}`;
+      const meta = [];
+      if (multi) meta.push(`<span>${ic('cal')}${curtoDia(ev.data)} – ${curtoDia(ev.dataFim)}</span>`);
+      if (ev.local) meta.push(`<span>${ic('pin')}${esc(ev.local)}</span>`);
+      if (!meta.length) meta.push(`<span>${juntos(ev) ? 'Vocês dois' : ps[0] === eu.uid ? 'Só você' : `Só ${esc(nome(ps[0]))}`}</span>`);
+      return `<button class="ev" data-ev="${ev.id}" style="--i:${i}">
         <span class="hora">${hora}</span>
+        <span class="fio" style="background:${fio}"></span>
         <span class="corpo">
           <div class="titulo">${ev.emoji ? esc(ev.emoji) + ' ' : ''}${esc(ev.titulo)}${ehNovo(ev) ? '<span class="novo">novo</span>' : ''}</div>
-          <div class="meta">${meta}</div>
+          <div class="meta">${meta.join('')}</div>
         </span>
+        ${parAv(ps, 26)}
       </button>`;
     }
 
     function renderProximos() {
       const o = outro();
-      const fs = [['todos', 'Todos'], ['juntos', 'Juntos ❤️'], ['eu', 'Só eu']];
+      const fs = [['todos', 'Todos']];
+      if (o) fs.push(['juntos', 'Juntos']);
+      fs.push(['eu', 'Só eu']);
       if (o) fs.push(['par', `Só ${nome(o)}`]);
       fs.push(['novos', 'Novidades']);
       $('#filtros').innerHTML = fs.map(([k, n]) => `<button class="chip ${filtro === k ? 'on' : ''}" data-filtro="${k}">${esc(n)}</button>`).join('');
@@ -839,38 +1108,41 @@
         .sort((a, b) => ordenar({ ...a, data: a._dia }, { ...b, data: b._dia }));
 
       if (!lista.length) {
-        $('#prox-lista').innerHTML = `<div class="secao-titulo primeira">&nbsp;</div><div class="vazio">${filtro === 'novos' ? 'Nenhuma novidade.' : 'Nada pela frente por aqui.'}</div>`;
+        $('#prox-lista').innerHTML = `<div class="vazio" style="margin-top:20px">${filtro === 'novos' ? '<b>Tudo visto</b>Nenhuma novidade por aqui.' : '<b>Agenda livre</b>Nada marcado pela frente.'}</div>`;
         return;
       }
-      let html = '', atual = null;
+      let html = '', diaAtual = null, mesAtual = null, g = 0, i = 0;
       for (const e of lista) {
-        if (e._dia !== atual) {
-          if (atual) html += '</div>';
-          atual = e._dia;
-          html += `<div class="secao-titulo ${html ? '' : 'primeira'}">${esc(nomeDia(atual))}</div><div class="lista">`;
+        if (e._dia !== diaAtual) {
+          if (diaAtual) html += '</div></div>';
+          diaAtual = e._dia;
+          const d = deYmd(diaAtual);
+          const chaveMes = diaAtual.slice(0, 7);
+          if (chaveMes !== mesAtual) {
+            mesAtual = chaveMes;
+            const ano = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
+            html += `<div class="mes-sep">${MESES[d.getMonth()]}${ano}</div>`;
+          }
+          const rot = diaAtual === h ? 'hoje' : diaAtual === somaDias(h, 1) ? 'amanhã' : DIAS_C[d.getDay()];
+          html += `<div class="grupo-dia" style="--i:${g++}"><div class="gd-data ${diaAtual === h ? 'hoje' : ''}"><b>${d.getDate()}</b><span>${rot}</span></div><div class="lista">`;
         }
-        html += itemEvento(e, e._dia);
+        html += itemEvento(e, e._dia, i++);
       }
-      $('#prox-lista').innerHTML = html + '</div>';
-    }
-
-    function avatar(uid) {
-      const i = info(uid);
-      return i.foto
-        ? `<img class="avatar" src="${esc(i.foto)}" alt="" referrerpolicy="no-referrer" style="outline:3px solid ${cor(uid)};outline-offset:-1px">`
-        : `<span class="avatar" style="background:${cor(uid)}">${esc(nome(uid)[0] || '?')}</span>`;
+      $('#prox-lista').innerHTML = html + '</div></div>';
     }
 
     function renderAjustes() {
-      $('#aj-avatar').outerHTML = avatar(eu.uid).replace('class="avatar"', 'class="avatar" id="aj-avatar"');
-      if (document.activeElement !== $('#aj-nome')) $('#aj-nome').value = info(eu.uid).nome || '';
       const o = outro();
+      const desde = casal.criadoEm?.toDate?.();
+      $('#aj-casal').innerHTML = `
+        ${parAv(o ? [eu.uid, o] : [eu.uid], 64)}
+        <h3>${o ? `${esc(nome(eu.uid))} &amp; ${esc(nome(o))}` : esc(nome(eu.uid))}</h3>
+        <p>${o ? `Juntos no Nós Dois${desde ? ` desde ${MESES[desde.getMonth()]} de ${desde.getFullYear()}` : ''}` : 'Esperando seu par entrar'}</p>`;
+      $('#aj-avatar').innerHTML = av(eu.uid, 36);
+      if (document.activeElement !== $('#aj-nome')) $('#aj-nome').value = info(eu.uid).nome || '';
       $('#aj-cores').innerHTML = CORES.map((c) =>
         `<button class="cor-op ${c === cor(eu.uid) ? 'on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('');
-      $('#aj-par').innerHTML = o
-        ? `<div class="linha">${avatar(o)}<div class="rot">${esc(info(o).nome || 'Seu par')}<small>Compartilhando o calendário com você</small></div></div>`
-        : `<div class="linha"><div class="rot">Aguardando seu par<small>Mande o link do convite. Quem abrir e entrar com o Google passa a ver o mesmo calendário.</small></div></div>
-           <div class="linha"><div class="rot">Link do convite</div><button class="link" data-acao="convidar">Enviar</button></div>`;
+      $('#aj-par-bloco').hidden = !!o;
       $('#aj-email').textContent = eu.email || '';
       $('#aj-instalar').hidden = standalone();
       renderNotif();
@@ -885,9 +1157,9 @@
       $('#tela-cal').hidden = a !== 'cal';
       $('#tela-prox').hidden = a !== 'prox';
       $('#tela-aj').hidden = a !== 'aj';
-      $('#fab').hidden = a === 'aj';
       scrollTo(0, 0);
       renderTudo();
+      animar($('#tela-' + a));
     }
     $$('.aba').forEach((b) => b.addEventListener('click', () => irAba(b.dataset.aba)));
 
@@ -899,14 +1171,14 @@
         diaSel = h.getMonth() === mes.getMonth() && h.getFullYear() === mes.getFullYear() ? hoje() : ymd(mes);
       }
       renderTudo();
+      animar($('#cal'));
     }
     $('#btn-ant').addEventListener('click', () => mudarMes(-1));
     $('#btn-prox').addEventListener('click', () => mudarMes(1));
     $('#btn-hoje').addEventListener('click', () => {
-      const d = new Date(); mes = new Date(d.getFullYear(), d.getMonth(), 1); diaSel = hoje(); renderTudo();
+      const d = new Date(); mes = new Date(d.getFullYear(), d.getMonth(), 1); diaSel = hoje(); renderTudo(); animar($('#cal'));
     });
 
-    // Arrastar para os lados troca o mês.
     let toqueX = null, toqueY = null;
     $('#cal').addEventListener('touchstart', (e) => { toqueX = e.touches[0].clientX; toqueY = e.touches[0].clientY; }, { passive: true });
     $('#cal').addEventListener('touchend', (e) => {
@@ -920,21 +1192,23 @@
       const dia = e.target.closest('[data-dia]');
       if (dia) {
         const s = dia.dataset.dia;
-        if (s === diaSel) return abrirEvento(null, s); // tocar de novo no dia já selecionado cria evento
+        if (s === diaSel) return abrirEvento(null, s);
         diaSel = s;
         const d = deYmd(s);
-        if (d.getMonth() !== mes.getMonth()) mes = new Date(d.getFullYear(), d.getMonth(), 1);
-        return renderTudo();
+        if (d.getMonth() !== mes.getMonth()) { mes = new Date(d.getFullYear(), d.getMonth(), 1); renderTudo(); return animar($('#cal')); }
+        renderTudo();
+        return animar($('#dia-lista'));
       }
       const ev = e.target.closest('[data-ev]');
       if (ev) return abrirEvento(ev.dataset.ev);
       const f = e.target.closest('[data-filtro]');
-      if (f) { filtro = f.dataset.filtro; return renderProximos(); }
+      if (f) { filtro = f.dataset.filtro; renderProximos(); return animar($('#tela-prox')); }
       const c = e.target.closest('[data-cor]');
       if (c) return updateDoc(doc(db, 'casais', casalId), { [`info.${eu.uid}.cor`]: c.dataset.cor }).catch(erroFatal);
       const ac = e.target.closest('[data-acao]');
       if (ac?.dataset.acao === 'convidar') return convidar();
       if (ac?.dataset.acao === 'ir-ajustes') return irAba('aj');
+      if (ac?.dataset.acao === 'novo-no-dia') return abrirEvento(null, diaSel);
     });
 
     $('#aj-nome').addEventListener('change', (e) => {
@@ -945,26 +1219,23 @@
     });
 
     $('#fab').addEventListener('click', () => abrirEvento(null, aba === 'cal' ? diaSel : hoje()));
-
-    // Volta do segundo plano: o dia pode ter virado.
     document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTudo(); });
 
     /* =========================================================
-       FOLHA DE EVENTO (criar / editar / excluir)
+       FOLHA DE EVENTO
     ========================================================= */
     const dlg = $('#dlg');
-    let editando = null;   // id do evento em edição (null = novo)
+    let editando = null;
     let quemSel = 'juntos';
     let catSel = '';
 
     function abrirPendente() {
       if (!eventoPendente || !carregouEventos || !casal) return;
       const id = eventoPendente; eventoPendente = null;
-      if (eventos.has(id)) { irAba('cal'); abrirEvento(id); }
+      if (eventos.has(id)) { if (aba !== 'cal') irAba('cal'); abrirEvento(id); }
       else toast('Esse evento não existe mais.');
     }
 
-    // Toque na notificação com o app aberto.
     navigator.serviceWorker?.addEventListener('message', (e) => {
       if (e.data?.tipo !== 'abrir') return;
       eventoPendente = new URL(e.data.url).searchParams.get('evento');
@@ -973,9 +1244,13 @@
 
     function renderQuem() {
       const o = outro();
-      const ops = o ? [['eu', 'Só eu'], ['par', `Só ${nome(o)}`], ['juntos', 'Juntos ❤️']] : [['eu', 'Só eu']];
-      if (!o) quemSel = 'eu';
-      $('#ev-quem').innerHTML = ops.map(([k, n]) => `<button type="button" class="${quemSel === k ? 'on' : ''}" data-quem="${k}">${esc(n)}</button>`).join('');
+      $('#ev-quem-rot').hidden = !o;
+      $('#ev-quem').hidden = !o;
+      $('#ev-quem-dica').hidden = !!o;
+      if (!o) { quemSel = 'eu'; return; }
+      const ops = [['juntos', 'Juntos', [eu.uid, o]], ['eu', 'Só eu', [eu.uid]], ['par', `Só ${nome(o)}`, [o]]];
+      $('#ev-quem').innerHTML = ops.map(([k, n, us]) =>
+        `<button type="button" class="${quemSel === k ? 'on' : ''}" data-quem="${k}">${parAv(us, 26)}${esc(n)}</button>`).join('');
     }
     $('#ev-quem').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quem]');
@@ -998,15 +1273,13 @@
     }
     $('#ev-diaint').addEventListener('change', atualizarCamposHora);
 
-    // Ao mudar o início, empurra o fim junto (mantendo a duração).
     let inicioAnterior = null;
     $('#ev-data').addEventListener('focus', () => (inicioAnterior = $('#ev-data').value));
     $('#ev-data').addEventListener('change', () => {
       const novo = $('#ev-data').value, fim = $('#ev-datafim').value;
       if (!novo) return;
       if (inicioAnterior && fim) {
-        const delta = Math.round((deYmd(fim) - deYmd(inicioAnterior)) / 864e5);
-        $('#ev-datafim').value = somaDias(novo, Math.max(0, delta));
+        $('#ev-datafim').value = somaDias(novo, Math.max(0, difDias(inicioAnterior, fim)));
       } else if (!fim || fim < novo) $('#ev-datafim').value = novo;
       inicioAnterior = novo;
     });
@@ -1052,8 +1325,7 @@
         $('#ev-diaint').checked = false;
         $('#ev-data').value = d;
         $('#ev-datafim').value = d;
-        const agora = new Date();
-        const h = Math.min(22, agora.getHours() + 1);
+        const h = Math.min(22, new Date().getHours() + 1);
         $('#ev-hora').value = `${pad(h)}:00`;
         $('#ev-horafim').value = `${pad(h + 1)}:00`;
         $('#ev-local').value = '';
@@ -1079,10 +1351,10 @@
       e.preventDefault();
       const titulo = $('#ev-titulo').value.trim();
       const data = $('#ev-data').value;
-      let dataFim = $('#ev-datafim').value || data;
+      const dataFim = $('#ev-datafim').value || data;
       const diaInteiro = $('#ev-diaint').checked;
       const hora = diaInteiro ? null : ($('#ev-hora').value || null);
-      let horaFim = diaInteiro ? null : ($('#ev-horafim').value || null);
+      const horaFim = diaInteiro ? null : ($('#ev-horafim').value || null);
 
       if (!titulo) return erroEv('Dê um nome ao evento.');
       if (!data) return erroEv('Escolha a data.');
@@ -1111,8 +1383,6 @@
         acao = 'criado';
         marcarVisto(ref.id);
       }
-      // Com o cache offline, o evento aparece na hora; a gravação no servidor
-      // termina depois e só então o par é avisado.
       dlg.close();
       diaSel = data;
       const d = deYmd(data); mes = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -1176,7 +1446,6 @@
       return reg.pushManager.getSubscription();
     }
 
-    // Ao abrir o app, regrava a inscrição (ela pode mudar com o tempo).
     let sincronizou = false;
     async function sincronizarInscricao() {
       if (sincronizou || !podeNotificar() || Notification.permission !== 'granted') return;
@@ -1194,13 +1463,13 @@
       $('#aj-notif-teste-linha').hidden = true;
       nota.textContent = '';
       btn.hidden = false;
-      if (!WORKER || !VAPID) { st.textContent = 'Ainda não configuradas (falta o Worker).'; btn.hidden = true; return; }
+      if (!WORKER || !VAPID) { st.textContent = 'Em breve'; btn.hidden = true; return; }
       if (!standalone() && /iPhone|iPad/.test(navigator.userAgent)) {
         st.textContent = 'Instale o app primeiro';
         nota.textContent = 'No iPhone, as notificações só funcionam com o app aberto pelo ícone da Tela de Início.';
         btn.hidden = true; return;
       }
-      if (!podeNotificar()) { st.textContent = 'Este aparelho não suporta (iOS 16.4 ou mais novo).'; btn.hidden = true; return; }
+      if (!podeNotificar()) { st.textContent = 'Não suportado neste aparelho (iOS 16.4 ou mais novo)'; btn.hidden = true; return; }
       if (Notification.permission === 'denied') {
         st.textContent = 'Bloqueadas';
         nota.textContent = 'Para liberar: Ajustes do iPhone → Notificações → Nós Dois.';
@@ -1208,7 +1477,7 @@
       }
       const sub = Notification.permission === 'granted' ? await inscricaoAtual() : null;
       if (sub) {
-        st.textContent = 'Ativadas ✅';
+        st.textContent = 'Ativadas';
         btn.textContent = 'Desativar';
         btn.dataset.modo = 'off';
         $('#aj-notif-teste-linha').hidden = false;
@@ -1230,7 +1499,7 @@
           const reg = await navigator.serviceWorker.ready;
           const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64url(VAPID) });
           await salvarInscricao(sub);
-          toast('Notificações ativadas 🔔');
+          toast('Notificações ativadas');
         } else {
           const sub = await inscricaoAtual();
           if (sub) {

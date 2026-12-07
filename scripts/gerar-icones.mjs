@@ -34,29 +34,18 @@ const png = (w, h, rgba) => {
   ]);
 };
 
-const dentroRet = (u, v, x0, y0, x1, y1, r) => {
-  const cx = Math.min(Math.max(u, x0 + r), x1 - r);
-  const cy = Math.min(Math.max(v, y0 + r), y1 - r);
-  return u >= x0 && u <= x1 && v >= y0 && v <= y1 && (u - cx) ** 2 + (v - cy) ** 2 <= r * r;
-};
-const coracao = (u, v, cx, cy, s) => {
-  const x = (u - cx) / s, y = (cy - v) / s + 0.125;
-  return (x * x + y * y - 1) ** 3 - x * x * y ** 3 <= 0;
-};
-
 // u, v em [0,1]; escala < 1 encolhe o desenho (ícone "maskable" com margem).
+// Marca: dois círculos que se encontram (um para cada um); a interseção é o "juntos".
 function cor(u0, v0, escala) {
   const u = (u0 - 0.5) / escala + 0.5, v = (v0 - 0.5) / escala + 0.5;
-  const t = v0;
-  let c = [255 - 30 * t, 122 - 65 * t, 138 - 33 * t]; // fundo: degradê rosa
-  if (dentroRet(u, v, 0.2, 0.27, 0.8, 0.79, 0.09)) {
-    c = v < 0.39 ? [255, 228, 234] : [255, 255, 255];
-    if (coracao(u, v, 0.5, 0.6, 0.12)) c = [225, 29, 72];
-  }
-  if (dentroRet(u, v, 0.33, 0.2, 0.39, 0.33, 0.03) || dentroRet(u, v, 0.61, 0.2, 0.67, 0.33, 0.03)) {
-    c = [159, 18, 57];
-  }
-  return c;
+  const fundo = [251 - 8 * v0, 246 - 10 * v0, 241 - 8 * v0];
+  const r = 0.215, cy = 0.5, ax = 0.385, bx = 0.615;
+  const emA = (u - ax) ** 2 + (v - cy) ** 2 <= r * r;
+  const emB = (u - bx) ** 2 + (v - cy) ** 2 <= r * r;
+  if (emA && emB) return [218, 150, 165];
+  if (emB) return [180, 35, 74];
+  if (emA) return [62, 48, 45];
+  return fundo;
 }
 
 function icone(tam, escala = 1) {

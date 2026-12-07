@@ -1,7 +1,7 @@
 // Service worker: guarda o app para abrir sem internet e mostra as notificações.
 // Os dados ficam no cache do próprio Firestore (IndexedDB), não aqui.
 // Ao publicar uma versão nova, aumente VERSAO para os celulares atualizarem.
-const VERSAO = 'v1';
+const VERSAO = 'v2';
 const CACHE = `nos-dois-${VERSAO}`;
 const SHELL = [
   './',
@@ -44,7 +44,8 @@ self.addEventListener('fetch', (e) => {
   // Arquivos do app e SDK do Firebase (versão fixa na URL): cache primeiro, atualiza por trás.
   const mesmoSite = url.origin === self.location.origin;
   const sdkFirebase = url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
-  if (!mesmoSite && !sdkFirebase) return;
+  const fontes = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  if (!mesmoSite && !sdkFirebase && !fontes) return;
 
   e.respondWith(
     caches.match(req, { ignoreSearch: mesmoSite }).then((hit) => {
