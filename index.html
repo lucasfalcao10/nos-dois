@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nós Dois</title>
+  <meta name="description" content="Nosso calendário compartilhado.">
+  <meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nós Dois">
+
+  <style>
+    :root {
+      --bg: #f6f6f8;
+      --card: #ffffff;
+      --txt: #1c1c1e;
+      --sub: #8e8e93;
+      --linha: #e5e5ea;
+      --acento: #e11d48;
+      --acento-suave: #ffe4ea;
+      --perigo: #dc2626;
+      --raio: 14px;
+      --nav: 64px;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --txt: #f2f2f7;
+        --sub: #98989f;
+        --linha: #2c2c2e;
+        --acento: #fb7185;
+        --acento-suave: #3a1320;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; background: var(--bg); color: var(--txt); }
+    body {
+      font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+    input, textarea, select { font: inherit; font-size: 16px; color: var(--txt); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; padding: 0 20px; border-radius: 12px;
+      background: var(--acento); color: #fff; font-weight: 600;
+    }
+    .btn.sec { background: var(--card); color: var(--acento); border: 1px solid var(--linha); }
+    .btn.perigo { background: transparent; color: var(--perigo); }
+    .btn.largo { width: 100%; }
+    .btn:disabled { opacity: .5; }
+    .link { color: var(--acento); font-weight: 600; }
+
+    /* ---------- Telas cheias (carregando, login, parear) ---------- */
+    .tela-cheia {
+      min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(32px + env(safe-area-inset-top)) 28px calc(32px + env(safe-area-inset-bottom));
+      text-align: center; gap: 14px;
+    }
+    .tela-cheia img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 8px 30px rgba(225,29,72,.25); }
+    .tela-cheia h1 { margin: 8px 0 0; font-size: 30px; letter-spacing: -.5px; }
+    .tela-cheia p { margin: 0; color: var(--sub); max-width: 340px; }
+    .tela-cheia .acoes { width: 100%; max-width: 340px; display: grid; gap: 10px; margin-top: 12px; }
+    .erro { color: var(--perigo); font-size: 14px; }
+    .campo-convite { display: flex; gap: 8px; }
+    .campo-convite input {
+      flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha); background: var(--card);
+    }
+    .ou { color: var(--sub); font-size: 13px; margin: 6px 0; }
+
+    /* ---------- App ---------- */
+    .topo {
+      position: sticky; top: 0; z-index: 5;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .topo h1 { margin: 0; font-size: 26px; letter-spacing: -.4px; flex: 1; text-transform: capitalize; }
+    .topo h1 small { font-size: 17px; color: var(--sub); font-weight: 500; text-transform: none; margin-left: 4px; }
+    .icone-btn {
+      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+      color: var(--acento); font-size: 22px; font-weight: 600;
+    }
+    .pilula { padding: 6px 12px; border-radius: 99px; background: var(--acento-suave); color: var(--acento); font-weight: 600; font-size: 14px; }
+
+    main { padding: 0 16px calc(var(--nav) + 90px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+
+    .aviso {
+      background: var(--acento-suave); color: var(--txt); border-radius: var(--raio);
+      padding: 14px 16px; margin: 8px 0 14px; display: flex; gap: 12px; align-items: center;
+    }
+    .aviso div { flex: 1; font-size: 14px; }
+    .aviso strong { display: block; font-size: 15px; }
+
+    /* Calendário */
+    .cal { background: var(--card); border-radius: 18px; padding: 10px 8px 8px; touch-action: pan-y; }
+    .cal-cab, .cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .cal-cab span { text-align: center; font-size: 12px; color: var(--sub); font-weight: 600; padding-bottom: 6px; text-transform: uppercase; }
+    .dia {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 6px; min-height: 52px;
+    }
+    .dia .num {
+      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px;
+    }
+    .dia.fora .num { color: var(--sub); opacity: .45; }
+    .dia.hoje .num { color: var(--acento); font-weight: 700; }
+    .dia.sel .num { background: var(--txt); color: var(--bg); font-weight: 700; }
+    .dia.sel.hoje .num { background: var(--acento); color: #fff; }
+    .pontos { display: flex; gap: 3px; height: 8px; align-items: center; }
+    .ponto { width: 6px; height: 6px; border-radius: 50%; }
+    .ponto.cor { font-size: 9px; line-height: 1; width: auto; height: auto; color: var(--acento); }
+
+    .legenda { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--sub); margin: 10px 0 2px; flex-wrap: wrap; }
+    .legenda span { display: inline-flex; align-items: center; gap: 5px; }
+
+    .secao-titulo { font-size: 13px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .3px; margin: 22px 4px 8px; }
+    .secao-titulo.primeira { margin-top: 18px; }
+
+    .lista { display: grid; gap: 8px; }
+    .ev {
+      display: flex; gap: 12px; align-items: stretch; text-align: left; width: 100%;
+      background: var(--card); border-radius: var(--raio); padding: 12px 14px 12px 12px;
+    }
+    .ev .barra { width: 4px; border-radius: 4px; flex: none; }
+    .ev .hora { width: 50px; flex: none; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ev .hora small { display: block; color: var(--sub); font-weight: 500; }
+    .ev .corpo { flex: 1; min-width: 0; }
+    .ev .titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+    .ev .meta { font-size: 13px; color: var(--sub); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .novo { font-size: 11px; font-weight: 700; color: #fff; background: var(--acento); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+    .vazio { text-align: center; color: var(--sub); padding: 26px 10px; background: var(--card); border-radius: var(--raio); font-size: 15px; }
+
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: none; padding: 8px 14px; border-radius: 99px; background: var(--card); border: 1px solid var(--linha);
+      font-size: 14px; font-weight: 500; white-space: nowrap;
+    }
+    .chip.on { background: var(--txt); color: var(--bg); border-color: var(--txt); }
+
+    /* Ajustes */
+    .grupo { background: var(--card); border-radius: var(--raio); overflow: hidden; }
+    .linha { display: flex; align-items: center; gap: 12px; padding: 13px 16px; min-height: 50px; }
+    .linha + .linha { border-top: 1px solid var(--linha); }
+    .linha .rot { flex: 1; }
+    .linha .rot small { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; }
+    .linha input[type=text] { border: 0; background: transparent; text-align: right; flex: 1; min-width: 0; outline: none; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; }
+    .cores { display: flex; gap: 10px; flex-wrap: wrap; padding: 4px 16px 14px; }
+    .cor-op { width: 32px; height: 32px; border-radius: 50%; border: 3px solid transparent; outline: 2px solid transparent; }
+    .cor-op.on { border-color: var(--card); outline-color: var(--txt); }
+    .nota { font-size: 13px; color: var(--sub); margin: 8px 4px 0; }
+
+    /* Navegação */
+    .fab {
+      position: fixed; right: 20px; bottom: calc(var(--nav) + 18px + env(safe-area-inset-bottom)); z-index: 6;
+      width: 58px; height: 58px; border-radius: 50%; background: var(--acento); color: #fff;
+      font-size: 32px; font-weight: 300; display: grid; place-items: center;
+      box-shadow: 0 8px 24px rgba(225, 29, 72, .35);
+    }
+    .abas {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      background: color-mix(in srgb, var(--card) 85%, transparent);
+      backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--linha);
+    }
+    .aba { height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--sub); position: relative; }
+    .aba .ic { font-size: 22px; filter: grayscale(1); opacity: .7; }
+    .aba.on { color: var(--acento); font-weight: 600; }
+    .aba.on .ic { filter: none; opacity: 1; }
+    .aba .bolha { position: absolute; top: 8px; left: calc(50% + 8px); min-width: 18px; height: 18px; border-radius: 9px; background: var(--acento); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; }
+
+    /* Folha de evento (dialog) */
+    dialog {
+      border: 0; padding: 0; color: var(--txt); background: var(--bg);
+      width: 100%; max-width: 560px; max-height: 94dvh; margin: auto auto 0;
+      border-radius: 20px 20px 0 0;
+    }
+    @media (min-width: 600px) { dialog { margin: auto; border-radius: 20px; } }
+    dialog[open] { animation: subir .25s ease-out; }
+    dialog::backdrop { background: rgba(0, 0, 0, .35); }
+    @keyframes subir { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+    .folha-topo {
+      position: sticky; top: 0; z-index: 2; background: var(--bg);
+      display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
+      border-bottom: 1px solid var(--linha);
+    }
+    .folha-topo h2 { margin: 0; font-size: 17px; }
+    .folha-topo button { color: var(--acento); font-size: 17px; min-width: 70px; }
+    .folha-topo button:last-child { font-weight: 700; text-align: right; }
+    .folha { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+    .folha .titulo-in {
+      width: 100%; border: 0; background: var(--card); border-radius: var(--raio); padding: 14px 16px; font-size: 18px; font-weight: 600; outline: none;
+    }
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--linha); border-radius: 10px; padding: 2px; }
+    .seg button { padding: 9px 4px; border-radius: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seg button.on { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .datas { display: flex; gap: 6px; margin-left: auto; }
+    .datas input[type=date] { width: 136px; }
+    .datas input[type=time] { width: 98px; }
+    .linha input[type=date], .linha input[type=time] {
+      min-width: 0; text-align: center; border: 0; background: var(--linha); border-radius: 8px; padding: 6px 10px; min-height: 36px; -webkit-appearance: none; appearance: none;
+    }
+    .linha textarea, .linha .in-livre { flex: 1; border: 0; background: transparent; outline: none; resize: none; min-width: 0; }
+    .interruptor { position: relative; width: 51px; height: 31px; flex: none; }
+    .interruptor input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; z-index: 1; cursor: pointer; }
+    .interruptor span { position: absolute; inset: 0; border-radius: 99px; background: var(--linha); transition: .2s; }
+    .interruptor span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: .2s; }
+    .interruptor input:checked + span { background: #34c759; }
+    .interruptor input:checked + span::after { transform: translateX(20px); }
+    .rodape-folha { font-size: 13px; color: var(--sub); text-align: center; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav) + 90px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      background: var(--txt); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 50;
+      max-width: calc(100% - 40px); text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.2);
+    }
+    .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--linha); border-top-color: var(--acento); animation: gira .8s linear infinite; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Carregando -->
+  <section id="carregando" class="tela-cheia">
+    <img src="icons/icon-192.png" alt="">
+    <div class="spinner" style="margin-top:18px"></div>
+  </section>
+
+  <!-- Login -->
+  <section id="login" class="tela-cheia" hidden>
+    <img src="icons/icon-192.png" alt="">
+    <h1>Nós Dois</h1>
+    <p>O calendário de vocês dois. Marquem compromissos e fiquem sabendo na hora quando o outro adicionar algo.</p>
+    <div class="acoes">
+      <button id="btn-entrar" class="btn largo">Entrar com Google</button>
+      <p id="login-erro" class="erro" hidden></p>
+    </div>
+  </section>
+
+  <!-- Parear (criar ou entrar num calendário) -->
+  <section id="parear" class="tela-cheia" hidden>
+    <img src="icons/icon-192.png" alt="">
+    <div id="parear-convite" hidden>
+      <h1>Você foi convidado(a)</h1>
+      <p id="parear-convite-txt" style="margin:10px auto 0"></p>
+      <div class="acoes" style="margin:22px auto 0">
+        <button id="btn-aceitar" class="btn largo">Entrar no calendário</button>
+        <button id="btn-recusar" class="btn sec largo">Agora não</button>
+      </div>
+    </div>
+    <div id="parear-novo">
+      <h1>Olá, <span id="parear-nome"></span>!</h1>
+      <p style="margin:10px auto 0">Crie o calendário de vocês e mande o convite para o seu amor. Ou, se recebeu um convite, cole o link abaixo.</p>
+      <div class="acoes" style="margin:22px auto 0">
+        <button id="btn-criar" class="btn largo">Criar nosso calendário</button>
+        <div class="ou">ou</div>
+        <div class="campo-convite">
+          <input id="in-convite" placeholder="Cole o link do convite" autocomplete="off" autocapitalize="off">
+          <button id="btn-usar-convite" class="btn sec">Entrar</button>
+        </div>
+      </div>
+    </div>
+    <p id="parear-erro" class="erro" hidden></p>
+    <button id="btn-sair-parear" class="link" style="margin-top:18px">Sair</button>
+  </section>
+
+  <!-- App -->
+  <div id="app" hidden>
+    <header class="topo">
+      <h1 id="topo-titulo"></h1>
+      <span id="topo-cal" style="display:flex;align-items:center;gap:2px">
+        <button id="btn-hoje" class="pilula">Hoje</button>
+        <button id="btn-ant" class="icone-btn" aria-label="Mês anterior">‹</button>
+        <button id="btn-prox" class="icone-btn" aria-label="Próximo mês">›</button>
+      </span>
+    </header>
+
+    <main>
+      <!-- Calendário -->
+      <section id="tela-cal">
+        <div id="aviso-convite" class="aviso" hidden>
+          <div><strong>Falta o seu par 💌</strong>Mande o convite para os dois verem o mesmo calendário.</div>
+          <button class="btn" data-acao="convidar" style="min-height:38px;padding:0 14px">Convidar</button>
+        </div>
+        <div id="aviso-notif" class="aviso" hidden>
+          <div><strong>Ative as notificações 🔔</strong>Para saber na hora quando um evento novo for marcado.</div>
+          <button class="btn" data-acao="ir-ajustes" style="min-height:38px;padding:0 14px">Ativar</button>
+        </div>
+        <div class="cal" id="cal">
+          <div class="cal-cab"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+          <div class="cal-grade" id="cal-grade"></div>
+        </div>
+        <div class="legenda" id="legenda"></div>
+        <div class="secao-titulo" id="dia-titulo"></div>
+        <div class="lista" id="dia-lista"></div>
+      </section>
+
+      <!-- Próximos -->
+      <section id="tela-prox" hidden>
+        <div class="chips" id="filtros"></div>
+        <div id="prox-lista"></div>
+      </section>
+
+      <!-- Ajustes -->
+      <section id="tela-aj" hidden>
+        <div class="secao-titulo primeira">Você</div>
+        <div class="grupo">
+          <div class="linha">
+            <div class="avatar" id="aj-avatar"></div>
+            <input type="text" id="aj-nome" maxlength="30" placeholder="Seu nome" style="text-align:left">
+          </div>
+          <div class="cores" id="aj-cores"></div>
+        </div>
+        <p class="nota">Sua cor marca os eventos só seus. Eventos de vocês dois aparecem com ❤️.</p>
+
+        <div class="secao-titulo">Seu par</div>
+        <div class="grupo" id="aj-par"></div>
+
+        <div class="secao-titulo">Notificações</div>
+        <div class="grupo">
+          <div class="linha">
+            <div class="rot">Neste iPhone<small id="aj-notif-status"></small></div>
+            <button id="aj-notif-btn" class="link"></button>
+          </div>
+          <div class="linha" id="aj-notif-teste-linha" hidden>
+            <div class="rot">Enviar notificação de teste</div>
+            <button id="aj-notif-teste" class="link">Testar</button>
+          </div>
+        </div>
+        <p class="nota" id="aj-notif-nota"></p>
+
+        <div class="secao-titulo">Aplicativo</div>
+        <div class="grupo">
+          <div class="linha" id="aj-instalar" hidden>
+            <div class="rot">Instalar no iPhone<small>No Safari: botão Compartilhar (quadrado com seta ↑) → <b>Adicionar à Tela de Início</b>. Depois abra pelo ícone.</small></div>
+          </div>
+          <div class="linha">
+            <div class="rot">Conta<small id="aj-email"></small></div>
+            <button id="btn-sair" class="link" style="color:var(--perigo)">Sair</button>
+          </div>
+        </div>
+        <p class="nota" style="text-align:center;margin-top:18px">Nós Dois · feito com ❤️</p>
+      </section>
+    </main>
+
+    <button class="fab" id="fab" aria-label="Novo evento">＋</button>
+
+    <nav class="abas">
+      <button class="aba on" data-aba="cal"><span class="ic">📅</span>Calendário</button>
+      <button class="aba" data-aba="prox"><span class="ic">📋</span>Próximos<span class="bolha" id="bolha-novos" hidden></span></button>
+      <button class="aba" data-aba="aj"><span class="ic">⚙️</span>Ajustes</button>
+    </nav>
+  </div>
+
+  <!-- Folha de evento -->
+  <dialog id="dlg">
+    <form id="form-ev" method="dialog" novalidate>
+      <div class="folha-topo">
+        <button type="button" id="ev-cancelar" style="text-align:left">Cancelar</button>
+        <h2 id="ev-cab">Novo evento</h2>
+        <button type="submit" id="ev-salvar">Salvar</button>
+      </div>
+      <div class="folha">
+        <input class="titulo-in" id="ev-titulo" maxlength="120" placeholder="O que vai rolar?" autocomplete="off">
+
+        <div class="seg" id="ev-quem"></div>
+
+        <div class="chips" id="ev-cats"></div>
+
+        <div class="grupo">
+          <div class="linha">
+            <div class="rot">Dia inteiro</div>
+            <label class="interruptor"><input type="checkbox" id="ev-diaint"><span></span></label>
+          </div>
+          <div class="linha">
+            <div class="rot">Começa</div>
+            <span class="datas"><input type="date" id="ev-data" required><input type="time" id="ev-hora" step="300"></span>
+          </div>
+          <div class="linha">
+            <div class="rot">Termina</div>
+            <span class="datas"><input type="date" id="ev-datafim"><input type="time" id="ev-horafim" step="300"></span>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <div class="linha"><span>📍</span><input class="in-livre" id="ev-local" maxlength="120" placeholder="Local" autocomplete="off"></div>
+          <div class="linha" style="align-items:flex-start"><span>📝</span><textarea id="ev-notas" rows="3" maxlength="1000" placeholder="Observações"></textarea></div>
+        </div>
+
+        <p class="erro" id="ev-erro" hidden style="margin:0;text-align:center"></p>
+        <p class="rodape-folha" id="ev-rodape"></p>
+        <button type="button" class="btn perigo largo" id="ev-excluir" hidden>Excluir evento</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="config.js"></script>
+  <script type="module">
+    /* =========================================================
+       FIREBASE
+    ========================================================= */
+    const CFG = window.NOS_DOIS_CONFIG || {};
+    const firebaseConfig = CFG.firebase || {};
+    const WORKER = String(CFG.workerUrl || '').replace(/\/$/, '');
+    const VAPID = CFG.vapidPublicKey || '';
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => [...document.querySelectorAll(s)];
+
+    if (!firebaseConfig.apiKey || firebaseConfig.apiKey === 'COLE_AQUI') {
+      mostrar('login');
+      $('#btn-entrar').hidden = true;
+      $('#login-erro').hidden = false;
+      $('#login-erro').textContent = 'Configure o Firebase no config.js.';
+      throw new Error('firebase não configurado');
+    }
+
+    const FB = 'https://www.gstatic.com/firebasejs/12.19.0';
+    const { initializeApp } = await import(`${FB}/firebase-app.js`);
+    const {
+      getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut,
+    } = await import(`${FB}/firebase-auth.js`);
+    const {
+      initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+      collection, doc, onSnapshot, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, arrayUnion, serverTimestamp,
+    } = await import(`${FB}/firebase-firestore.js`);
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    auth.languageCode = 'pt';
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+    /* =========================================================
+       CONSTANTES E UTILITÁRIOS
+    ========================================================= */
+    const CORES = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#14b8a6', '#6366f1', '#f97316', '#64748b'];
+    const CATS = [
+      { e: '', n: 'Sem categoria' }, { e: '🍽️', n: 'Comida' }, { e: '🎬', n: 'Rolê' }, { e: '✈️', n: 'Viagem' },
+      { e: '🏥', n: 'Saúde' }, { e: '💼', n: 'Trabalho' }, { e: '👨‍👩‍👧', n: 'Família' }, { e: '🎉', n: 'Festa' },
+      { e: '🏠', n: 'Casa' }, { e: '🏋️', n: 'Treino' }, { e: '🎂', n: 'Aniversário' },
+    ];
+    const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const MESES_C = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const DIAS_C = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const deYmd = (s) => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d); };
+    const somaDias = (s, n) => { const d = deYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+    const hoje = () => ymd(new Date());
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+    function nomeDia(s) {
+      const h = hoje();
+      if (s === h) return 'Hoje';
+      if (s === somaDias(h, 1)) return 'Amanhã';
+      if (s === somaDias(h, -1)) return 'Ontem';
+      const d = deYmd(s);
+      const ano = d.getFullYear() !== new Date().getFullYear() ? ` de ${d.getFullYear()}` : '';
+      return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}${ano}`;
+    }
+    const curtoDia = (s) => { const d = deYmd(s); return `${d.getDate()} ${MESES_C[d.getMonth()]}`; };
+
+    let toastTimer;
+    function toast(msg, ms = 2600) {
+      const t = $('#toast');
+      t.textContent = msg; t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => (t.hidden = true), ms);
+    }
+
+    function mostrar(tela) {
+      for (const id of ['carregando', 'login', 'parear', 'app']) $('#' + id).hidden = id !== tela;
+    }
+
+    /* =========================================================
+       ESTADO
+    ========================================================= */
+    let eu = null;          // usuário do Firebase
+    let casalId = null;
+    let casal = null;       // { membros, info: { uid: { nome, foto, cor } } }
+    let eventos = new Map();
+    let carregouEventos = false;
+    let unsub = { user: null, casal: null, eventos: null };
+
+    let mes = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+    let diaSel = hoje();
+    let aba = 'cal';
+    let filtro = 'todos';
+
+    // Parâmetros da URL: convite e evento (aberto a partir da notificação).
+    const params = new URLSearchParams(location.search);
+    if (params.get('convite')) sessionStorage.setItem('convite', params.get('convite'));
+    let eventoPendente = params.get('evento');
+    if (params.toString()) history.replaceState(null, '', location.pathname);
+
+    const outro = () => casal?.membros?.find((m) => m !== eu.uid) || null;
+    const info = (uid) => casal?.info?.[uid] || {};
+    const nome = (uid) => (info(uid).nome || 'Alguém').split(' ')[0];
+    const cor = (uid) => info(uid).cor || (uid === casal?.criadoPor ? CORES[0] : CORES[1]);
+    const juntos = (ev) => (ev.participantes || []).length >= 2;
+
+    /* =========================================================
+       LOGIN
+    ========================================================= */
+    $('#btn-entrar').addEventListener('click', async () => {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      $('#login-erro').hidden = true;
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) {
+          return signInWithRedirect(auth, provider);
+        }
+        if (e.code === 'auth/popup-closed-by-user') return;
+        $('#login-erro').hidden = false;
+        $('#login-erro').textContent = 'Não foi possível entrar: ' + (e.code || e.message);
+      }
+    });
+    getRedirectResult(auth).catch((e) => {
+      $('#login-erro').hidden = false;
+      $('#login-erro').textContent = 'Não foi possível entrar: ' + (e.code || e.message);
+    });
+
+    async function sair() {
+      if (!confirm('Sair da sua conta?')) return;
+      await signOut(auth);
+    }
+    $('#btn-sair').addEventListener('click', sair);
+    $('#btn-sair-parear').addEventListener('click', sair);
+
+    function pararTudo() {
+      for (const k of Object.keys(unsub)) { unsub[k]?.(); unsub[k] = null; }
+      casalId = null; casal = null; eventos = new Map(); carregouEventos = false;
+    }
+
+    onAuthStateChanged(auth, (u) => {
+      pararTudo();
+      eu = u;
+      if (!u) { mostrar('login'); return; }
+      mostrar('carregando');
+      let primeiro = true;
+      unsub.user = onSnapshot(doc(db, 'users', u.uid), (s) => {
+        const id = s.data()?.casalId || null;
+        if (primeiro || id !== casalId) trocarCasal(id);
+        primeiro = false;
+      }, (e) => erroFatal(e));
+    });
+
+    function erroFatal(e) {
+      console.error(e);
+      toast('Erro: ' + (e.code || e.message), 5000);
+    }
+
+    /* =========================================================
+       CASAL (criar / convidar / entrar)
+    ========================================================= */
+    function trocarCasal(id) {
+      unsub.casal?.(); unsub.eventos?.();
+      unsub.casal = unsub.eventos = null;
+      casalId = id; casal = null; eventos = new Map(); carregouEventos = false;
+      if (!id) { telaParear(); return; }
+
+      // includeMetadataChanges: só começa a ler os eventos depois que o servidor
+      // confirmou a entrada no casal (senão a leitura é negada logo após o convite).
+      unsub.casal = onSnapshot(doc(db, 'casais', id), { includeMetadataChanges: true }, (s) => {
+        casal = s.data() || null;
+        if (!casal) return;
+        if (!casal.membros.includes(eu.uid)) { telaParear(); return; }
+        if (!localStorage.getItem('desde')) localStorage.setItem('desde', String(Date.now()));
+        if (!unsub.eventos && !s.metadata.hasPendingWrites) ouvirEventos(id);
+        if ($('#app').hidden) { mostrar('app'); verificarConviteSobrando(); sincronizarInscricao(); }
+        renderTudo();
+      }, (e) => erroFatal(e));
+    }
+
+    function ouvirEventos(id) {
+      unsub.eventos = onSnapshot(collection(db, 'casais', id, 'eventos'), (s) => {
+        eventos = new Map(s.docs.map((d) => [d.id, { id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }]));
+        carregouEventos = true;
+        if (casal) renderTudo();
+        abrirPendente();
+      }, (e) => erroFatal(e));
+    }
+
+    function idDoConvite(txt) {
+      const t = String(txt || '').trim();
+      const m = t.match(/[?&]convite=([A-Za-z0-9]+)/);
+      return m ? m[1] : (/^[A-Za-z0-9]{10,40}$/.test(t) ? t : null);
+    }
+
+    async function telaParear() {
+      mostrar('parear');
+      $('#parear-erro').hidden = true;
+      $('#parear-nome').textContent = (eu.displayName || '').split(' ')[0] || 'você';
+      const convite = idDoConvite(sessionStorage.getItem('convite'));
+      $('#parear-convite').hidden = !convite;
+      $('#parear-novo').hidden = !!convite;
+      if (convite) {
+        $('#parear-convite-txt').textContent = 'Carregando convite…';
+        try {
+          const s = await getDoc(doc(db, 'casais', convite));
+          if (!s.exists()) throw new Error('Convite não encontrado. Confira o link.');
+          const c = s.data();
+          if (c.membros.length >= 2 && !c.membros.includes(eu.uid)) throw new Error('Esse calendário já tem duas pessoas.');
+          const quem = (c.info?.[c.criadoPor]?.nome || 'Seu par').split(' ')[0];
+          $('#parear-convite-txt').textContent = `${quem} convidou você para o calendário de vocês dois.`;
+        } catch (e) {
+          sessionStorage.removeItem('convite');
+          $('#parear-convite').hidden = true; $('#parear-novo').hidden = false;
+          erroParear(e.message);
+        }
+      }
+    }
+
+    function erroParear(msg) { $('#parear-erro').hidden = false; $('#parear-erro').textContent = msg; }
+
+    function minhaInfo(corPadrao) {
+      return { nome: eu.displayName || eu.email.split('@')[0], foto: eu.photoURL || '', cor: corPadrao };
+    }
+
+    $('#btn-criar').addEventListener('click', async (ev) => {
+      ev.target.disabled = true;
+      try {
+        const ref = doc(collection(db, 'casais'));
+        const b = writeBatch(db);
+        b.set(ref, { membros: [eu.uid], criadoPor: eu.uid, criadoEm: serverTimestamp(), info: { [eu.uid]: minhaInfo(CORES[0]) } });
+        b.set(doc(db, 'users', eu.uid), { casalId: ref.id }, { merge: true });
+        await b.commit();
+        localStorage.setItem('desde', String(Date.now()));
+      } catch (e) {
+        erroParear('Não foi possível criar: ' + (e.code || e.message));
+      } finally { ev.target.disabled = false; }
+    });
+
+    async function entrar(id) {
+      $('#parear-erro').hidden = true;
+      try {
+        const ref = doc(db, 'casais', id);
+        const s = await getDoc(ref);
+        if (!s.exists()) throw new Error('Convite não encontrado. Confira o link.');
+        const c = s.data();
+        const b = writeBatch(db);
+        if (!c.membros.includes(eu.uid)) {
+          if (c.membros.length >= 2) throw new Error('Esse calendário já tem duas pessoas.');
+          const corDono = c.info?.[c.criadoPor]?.cor;
+          const minhaCor = CORES.find((x) => x !== corDono && x !== CORES[0]) || CORES[1];
+          b.update(ref, { membros: arrayUnion(eu.uid), [`info.${eu.uid}`]: minhaInfo(minhaCor) });
+        }
+        b.set(doc(db, 'users', eu.uid), { casalId: id }, { merge: true });
+        await b.commit();
+        sessionStorage.removeItem('convite');
+        localStorage.setItem('desde', String(Date.now()));
+        toast('Pronto! Agora vocês compartilham o calendário ❤️');
+      } catch (e) {
+        erroParear(e.code === 'permission-denied' ? 'Não foi possível entrar nesse calendário.' : (e.message || e.code));
+      }
+    }
+    $('#btn-aceitar').addEventListener('click', () => entrar(idDoConvite(sessionStorage.getItem('convite'))));
+    $('#btn-recusar').addEventListener('click', () => { sessionStorage.removeItem('convite'); telaParear(); });
+    $('#btn-usar-convite').addEventListener('click', () => {
+      const id = idDoConvite($('#in-convite').value);
+      if (!id) return erroParear('Link de convite inválido.');
+      entrar(id);
+    });
+
+    function verificarConviteSobrando() {
+      const c = sessionStorage.getItem('convite');
+      if (c && idDoConvite(c) !== casalId) toast('Você já faz parte de um calendário, o convite foi ignorado.');
+      sessionStorage.removeItem('convite');
+    }
+
+    const linkConvite = () => `${location.origin}${location.pathname}?convite=${casalId}`;
+
+    async function convidar() {
+      const url = linkConvite();
+      const texto = `Vem pro nosso calendário ❤️ Abra no Safari, entre com sua conta Google e depois adicione à Tela de Início:`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Nós Dois', text: texto, url }); } catch { /* cancelado */ }
+      } else {
+        await navigator.clipboard?.writeText(url);
+        toast('Link do convite copiado!');
+      }
+    }
+
+    /* =========================================================
+       NOVIDADES (eventos do par que você ainda não abriu)
+    ========================================================= */
+    const chaveVistos = () => `vistos:${casalId}`;
+    const vistos = () => new Set(JSON.parse(localStorage.getItem(chaveVistos()) || '[]'));
+    function marcarVisto(id) {
+      const v = vistos(); v.add(id);
+      localStorage.setItem(chaveVistos(), JSON.stringify([...v].slice(-500)));
+    }
+    function ehNovo(ev) {
+      if (!ev.criadoPor || ev.criadoPor === eu.uid) return false;
+      const desde = Number(localStorage.getItem('desde') || 0);
+      const criado = ev.criadoEm?.toMillis?.() || 0;
+      return criado > desde && !vistos().has(ev.id) && (ev.dataFim || ev.data) >= hoje();
+    }
+
+    /* =========================================================
+       RENDER
+    ========================================================= */
+    function ordenar(a, b) {
+      if (a.data !== b.data) return a.data < b.data ? -1 : 1;
+      if (a.diaInteiro !== b.diaInteiro) return a.diaInteiro ? -1 : 1;
+      return (a.hora || '').localeCompare(b.hora || '') || a.titulo.localeCompare(b.titulo);
+    }
+
+    function eventosDoDia(dia) {
+      return [...eventos.values()].filter((e) => e.data <= dia && dia <= (e.dataFim || e.data)).sort(ordenar);
+    }
+
+    function renderTudo() {
+      if (!casal) return;
+      renderTopo();
+      if (aba === 'cal') renderCalendario();
+      if (aba === 'prox') renderProximos();
+      if (aba === 'aj') renderAjustes();
+      const novos = [...eventos.values()].filter(ehNovo).length;
+      $('#bolha-novos').hidden = !novos;
+      $('#bolha-novos').textContent = novos;
+      $('#aviso-convite').hidden = casal.membros.length >= 2;
+      $('#aviso-notif').hidden = !(casal.membros.length >= 2 && podeNotificar() && Notification.permission === 'default' && standalone());
+    }
+
+    function renderTopo() {
+      $('#topo-cal').style.display = aba === 'cal' ? 'flex' : 'none';
+      if (aba === 'cal') {
+        $('#topo-titulo').innerHTML = `${MESES[mes.getMonth()]}<small>${mes.getFullYear()}</small>`;
+      } else {
+        $('#topo-titulo').textContent = aba === 'prox' ? 'Próximos' : 'Ajustes';
+      }
+    }
+
+    function pontos(lista) {
+      const tipos = [];
+      if (lista.some(juntos)) tipos.push('<span class="ponto cor">❤</span>');
+      const donos = [...new Set(lista.filter((e) => !juntos(e)).map((e) => e.participantes[0]))];
+      for (const uid of donos.slice(0, 2)) tipos.push(`<span class="ponto" style="background:${cor(uid)}"></span>`);
+      return tipos.join('');
+    }
+
+    function renderCalendario() {
+      const inicio = new Date(mes); inicio.setDate(1 - mes.getDay());
+      const h = hoje();
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(inicio); d.setDate(inicio.getDate() + i);
+        if (i === 35 && d.getMonth() !== mes.getMonth()) break; // 5 semanas bastam
+        const s = ymd(d);
+        const cls = ['dia', d.getMonth() !== mes.getMonth() && 'fora', s === h && 'hoje', s === diaSel && 'sel'].filter(Boolean).join(' ');
+        html += `<button class="${cls}" data-dia="${s}"><span class="num">${d.getDate()}</span><span class="pontos">${pontos(eventosDoDia(s))}</span></button>`;
+      }
+      $('#cal-grade').innerHTML = html;
+
+      const o = outro();
+      $('#legenda').innerHTML =
+        `<span><span class="ponto cor">❤</span>Juntos</span>` +
+        `<span><span class="ponto" style="background:${cor(eu.uid)}"></span>${esc(nome(eu.uid))}</span>` +
+        (o ? `<span><span class="ponto" style="background:${cor(o)}"></span>${esc(nome(o))}</span>` : '');
+
+      $('#dia-titulo').textContent = nomeDia(diaSel);
+      const lista = eventosDoDia(diaSel);
+      $('#dia-lista').innerHTML = lista.length
+        ? lista.map((e) => itemEvento(e, diaSel)).join('')
+        : `<div class="vazio">${carregouEventos ? 'Nada marcado. Toque em ＋ para adicionar.' : 'Carregando…'}</div>`;
+    }
+
+    function textoQuem(ev) {
+      if (juntos(ev)) return 'Juntos ❤️';
+      return ev.participantes[0] === eu.uid ? 'Só eu' : `Só ${nome(ev.participantes[0])}`;
+    }
+
+    function itemEvento(ev, dia) {
+      const barra = juntos(ev)
+        ? `linear-gradient(${ev.participantes.map(cor).join(',')})`
+        : cor(ev.participantes[0]);
+      let hora;
+      const multi = ev.dataFim && ev.dataFim !== ev.data;
+      if (ev.diaInteiro || (multi && dia && dia !== ev.data && dia !== ev.dataFim)) hora = '<small>dia todo</small>';
+      else if (multi && dia === ev.dataFim && dia !== ev.data) hora = `<small>até</small>${esc(ev.horaFim || '')}`;
+      else hora = `${esc(ev.hora || '')}${ev.horaFim && !multi ? `<small>${esc(ev.horaFim)}</small>` : ''}`;
+      const meta = [textoQuem(ev), multi ? `${curtoDia(ev.data)} – ${curtoDia(ev.dataFim)}` : '', ev.local].filter(Boolean).map(esc).join(' · ');
+      return `<button class="ev" data-ev="${ev.id}">
+        <span class="barra" style="background:${barra}"></span>
+        <span class="hora">${hora}</span>
+        <span class="corpo">
+          <div class="titulo">${ev.emoji ? esc(ev.emoji) + ' ' : ''}${esc(ev.titulo)}${ehNovo(ev) ? '<span class="novo">novo</span>' : ''}</div>
+          <div class="meta">${meta}</div>
+        </span>
+      </button>`;
+    }
+
+    function renderProximos() {
+      const o = outro();
+      const fs = [['todos', 'Todos'], ['juntos', 'Juntos ❤️'], ['eu', 'Só eu']];
+      if (o) fs.push(['par', `Só ${nome(o)}`]);
+      fs.push(['novos', 'Novidades']);
+      $('#filtros').innerHTML = fs.map(([k, n]) => `<button class="chip ${filtro === k ? 'on' : ''}" data-filtro="${k}">${esc(n)}</button>`).join('');
+
+      const h = hoje();
+      const limite = somaDias(h, 365);
+      const passa = (e) => filtro === 'todos'
+        || (filtro === 'juntos' && juntos(e))
+        || (filtro === 'eu' && !juntos(e) && e.participantes[0] === eu.uid)
+        || (filtro === 'par' && !juntos(e) && e.participantes[0] === o)
+        || (filtro === 'novos' && ehNovo(e));
+      const lista = [...eventos.values()]
+        .filter((e) => (e.dataFim || e.data) >= h && e.data <= limite && passa(e))
+        .map((e) => ({ ...e, _dia: e.data < h ? h : e.data }))
+        .sort((a, b) => ordenar({ ...a, data: a._dia }, { ...b, data: b._dia }));
+
+      if (!lista.length) {
+        $('#prox-lista').innerHTML = `<div class="secao-titulo primeira">&nbsp;</div><div class="vazio">${filtro === 'novos' ? 'Nenhuma novidade.' : 'Nada pela frente por aqui.'}</div>`;
+        return;
+      }
+      let html = '', atual = null;
+      for (const e of lista) {
+        if (e._dia !== atual) {
+          if (atual) html += '</div>';
+          atual = e._dia;
+          html += `<div class="secao-titulo ${html ? '' : 'primeira'}">${esc(nomeDia(atual))}</div><div class="lista">`;
+        }
+        html += itemEvento(e, e._dia);
+      }
+      $('#prox-lista').innerHTML = html + '</div>';
+    }
+
+    function avatar(uid) {
+      const i = info(uid);
+      return i.foto
+        ? `<img class="avatar" src="${esc(i.foto)}" alt="" referrerpolicy="no-referrer" style="outline:3px solid ${cor(uid)};outline-offset:-1px">`
+        : `<span class="avatar" style="background:${cor(uid)}">${esc(nome(uid)[0] || '?')}</span>`;
+    }
+
+    function renderAjustes() {
+      $('#aj-avatar').outerHTML = avatar(eu.uid).replace('class="avatar"', 'class="avatar" id="aj-avatar"');
+      if (document.activeElement !== $('#aj-nome')) $('#aj-nome').value = info(eu.uid).nome || '';
+      const o = outro();
+      $('#aj-cores').innerHTML = CORES.map((c) =>
+        `<button class="cor-op ${c === cor(eu.uid) ? 'on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('');
+      $('#aj-par').innerHTML = o
+        ? `<div class="linha">${avatar(o)}<div class="rot">${esc(info(o).nome || 'Seu par')}<small>Compartilhando o calendário com você</small></div></div>`
+        : `<div class="linha"><div class="rot">Aguardando seu par<small>Mande o link do convite. Quem abrir e entrar com o Google passa a ver o mesmo calendário.</small></div></div>
+           <div class="linha"><div class="rot">Link do convite</div><button class="link" data-acao="convidar">Enviar</button></div>`;
+      $('#aj-email').textContent = eu.email || '';
+      $('#aj-instalar').hidden = standalone();
+      renderNotif();
+    }
+
+    /* =========================================================
+       NAVEGAÇÃO E INTERAÇÕES
+    ========================================================= */
+    function irAba(a) {
+      aba = a;
+      $$('.aba').forEach((b) => b.classList.toggle('on', b.dataset.aba === a));
+      $('#tela-cal').hidden = a !== 'cal';
+      $('#tela-prox').hidden = a !== 'prox';
+      $('#tela-aj').hidden = a !== 'aj';
+      $('#fab').hidden = a === 'aj';
+      scrollTo(0, 0);
+      renderTudo();
+    }
+    $$('.aba').forEach((b) => b.addEventListener('click', () => irAba(b.dataset.aba)));
+
+    function mudarMes(n) {
+      mes = new Date(mes.getFullYear(), mes.getMonth() + n, 1);
+      const sel = deYmd(diaSel);
+      if (sel.getMonth() !== mes.getMonth() || sel.getFullYear() !== mes.getFullYear()) {
+        const h = new Date();
+        diaSel = h.getMonth() === mes.getMonth() && h.getFullYear() === mes.getFullYear() ? hoje() : ymd(mes);
+      }
+      renderTudo();
+    }
+    $('#btn-ant').addEventListener('click', () => mudarMes(-1));
+    $('#btn-prox').addEventListener('click', () => mudarMes(1));
+    $('#btn-hoje').addEventListener('click', () => {
+      const d = new Date(); mes = new Date(d.getFullYear(), d.getMonth(), 1); diaSel = hoje(); renderTudo();
+    });
+
+    // Arrastar para os lados troca o mês.
+    let toqueX = null, toqueY = null;
+    $('#cal').addEventListener('touchstart', (e) => { toqueX = e.touches[0].clientX; toqueY = e.touches[0].clientY; }, { passive: true });
+    $('#cal').addEventListener('touchend', (e) => {
+      if (toqueX == null) return;
+      const dx = e.changedTouches[0].clientX - toqueX, dy = e.changedTouches[0].clientY - toqueY;
+      toqueX = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mudarMes(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    document.addEventListener('click', (e) => {
+      const dia = e.target.closest('[data-dia]');
+      if (dia) {
+        const s = dia.dataset.dia;
+        if (s === diaSel) return abrirEvento(null, s); // tocar de novo no dia já selecionado cria evento
+        diaSel = s;
+        const d = deYmd(s);
+        if (d.getMonth() !== mes.getMonth()) mes = new Date(d.getFullYear(), d.getMonth(), 1);
+        return renderTudo();
+      }
+      const ev = e.target.closest('[data-ev]');
+      if (ev) return abrirEvento(ev.dataset.ev);
+      const f = e.target.closest('[data-filtro]');
+      if (f) { filtro = f.dataset.filtro; return renderProximos(); }
+      const c = e.target.closest('[data-cor]');
+      if (c) return updateDoc(doc(db, 'casais', casalId), { [`info.${eu.uid}.cor`]: c.dataset.cor }).catch(erroFatal);
+      const ac = e.target.closest('[data-acao]');
+      if (ac?.dataset.acao === 'convidar') return convidar();
+      if (ac?.dataset.acao === 'ir-ajustes') return irAba('aj');
+    });
+
+    $('#aj-nome').addEventListener('change', (e) => {
+      const v = e.target.value.trim();
+      if (!v) { e.target.value = info(eu.uid).nome || ''; return; }
+      updateDoc(doc(db, 'casais', casalId), { [`info.${eu.uid}.nome`]: v }).catch(erroFatal);
+      toast('Nome atualizado');
+    });
+
+    $('#fab').addEventListener('click', () => abrirEvento(null, aba === 'cal' ? diaSel : hoje()));
+
+    // Volta do segundo plano: o dia pode ter virado.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTudo(); });
+
+    /* =========================================================
+       FOLHA DE EVENTO (criar / editar / excluir)
+    ========================================================= */
+    const dlg = $('#dlg');
+    let editando = null;   // id do evento em edição (null = novo)
+    let quemSel = 'juntos';
+    let catSel = '';
+
+    function abrirPendente() {
+      if (!eventoPendente || !carregouEventos || !casal) return;
+      const id = eventoPendente; eventoPendente = null;
+      if (eventos.has(id)) { irAba('cal'); abrirEvento(id); }
+      else toast('Esse evento não existe mais.');
+    }
+
+    // Toque na notificação com o app aberto.
+    navigator.serviceWorker?.addEventListener('message', (e) => {
+      if (e.data?.tipo !== 'abrir') return;
+      eventoPendente = new URL(e.data.url).searchParams.get('evento');
+      abrirPendente();
+    });
+
+    function renderQuem() {
+      const o = outro();
+      const ops = o ? [['eu', 'Só eu'], ['par', `Só ${nome(o)}`], ['juntos', 'Juntos ❤️']] : [['eu', 'Só eu']];
+      if (!o) quemSel = 'eu';
+      $('#ev-quem').innerHTML = ops.map(([k, n]) => `<button type="button" class="${quemSel === k ? 'on' : ''}" data-quem="${k}">${esc(n)}</button>`).join('');
+    }
+    $('#ev-quem').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-quem]');
+      if (b) { quemSel = b.dataset.quem; renderQuem(); }
+    });
+
+    function renderCats() {
+      $('#ev-cats').innerHTML = CATS.map((c) =>
+        `<button type="button" class="chip ${catSel === c.e ? 'on' : ''}" data-cat="${c.e}">${c.e ? c.e + ' ' : ''}${c.n}</button>`).join('');
+    }
+    $('#ev-cats').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cat]');
+      if (b) { catSel = b.dataset.cat; renderCats(); }
+    });
+
+    function atualizarCamposHora() {
+      const di = $('#ev-diaint').checked;
+      $('#ev-hora').hidden = di;
+      $('#ev-horafim').hidden = di;
+    }
+    $('#ev-diaint').addEventListener('change', atualizarCamposHora);
+
+    // Ao mudar o início, empurra o fim junto (mantendo a duração).
+    let inicioAnterior = null;
+    $('#ev-data').addEventListener('focus', () => (inicioAnterior = $('#ev-data').value));
+    $('#ev-data').addEventListener('change', () => {
+      const novo = $('#ev-data').value, fim = $('#ev-datafim').value;
+      if (!novo) return;
+      if (inicioAnterior && fim) {
+        const delta = Math.round((deYmd(fim) - deYmd(inicioAnterior)) / 864e5);
+        $('#ev-datafim').value = somaDias(novo, Math.max(0, delta));
+      } else if (!fim || fim < novo) $('#ev-datafim').value = novo;
+      inicioAnterior = novo;
+    });
+    $('#ev-hora').addEventListener('change', () => {
+      const h = $('#ev-hora').value;
+      if (!h) return;
+      const [hh, mm] = h.split(':').map(Number);
+      const fimAtual = $('#ev-horafim').value;
+      if (!fimAtual || ($('#ev-datafim').value === $('#ev-data').value && fimAtual <= h)) {
+        $('#ev-horafim').value = `${pad(Math.min(23, hh + 1))}:${pad(hh + 1 > 23 ? 59 : mm)}`;
+      }
+    });
+
+    function abrirEvento(id, diaPadrao) {
+      editando = id;
+      const ev = id ? eventos.get(id) : null;
+      if (id && !ev) return;
+      const o = outro();
+      if (ev) {
+        quemSel = juntos(ev) ? 'juntos' : (ev.participantes[0] === eu.uid ? 'eu' : 'par');
+        catSel = ev.emoji || '';
+        $('#ev-titulo').value = ev.titulo;
+        $('#ev-diaint').checked = !!ev.diaInteiro;
+        $('#ev-data').value = ev.data;
+        $('#ev-datafim').value = ev.dataFim || ev.data;
+        $('#ev-hora').value = ev.hora || '';
+        $('#ev-horafim').value = ev.horaFim || '';
+        $('#ev-local').value = ev.local || '';
+        $('#ev-notas').value = ev.notas || '';
+        const criado = ev.criadoEm?.toDate?.();
+        const alterado = ev.atualizadoEm?.toDate?.();
+        let rod = `Criado por ${esc(nome(ev.criadoPor))}${criado ? ` em ${criado.toLocaleDateString('pt-BR')}` : ''}`;
+        if (ev.atualizadoPor && alterado && ev.atualizadoEm?.toMillis() - (ev.criadoEm?.toMillis() || 0) > 60000) {
+          rod += ` · alterado por ${esc(nome(ev.atualizadoPor))} em ${alterado.toLocaleDateString('pt-BR')}`;
+        }
+        $('#ev-rodape').innerHTML = rod;
+        marcarVisto(id);
+      } else {
+        quemSel = o ? 'juntos' : 'eu';
+        catSel = '';
+        const d = diaPadrao || hoje();
+        $('#ev-titulo').value = '';
+        $('#ev-diaint').checked = false;
+        $('#ev-data').value = d;
+        $('#ev-datafim').value = d;
+        const agora = new Date();
+        const h = Math.min(22, agora.getHours() + 1);
+        $('#ev-hora').value = `${pad(h)}:00`;
+        $('#ev-horafim').value = `${pad(h + 1)}:00`;
+        $('#ev-local').value = '';
+        $('#ev-notas').value = '';
+        $('#ev-rodape').textContent = '';
+      }
+      $('#ev-cab').textContent = ev ? 'Evento' : 'Novo evento';
+      $('#ev-excluir').hidden = !ev;
+      $('#ev-erro').hidden = true;
+      renderQuem(); renderCats(); atualizarCamposHora();
+      dlg.showModal();
+      dlg.scrollTop = 0;
+      if (!ev) setTimeout(() => $('#ev-titulo').focus(), 80);
+      renderTudo();
+    }
+
+    $('#ev-cancelar').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+    function erroEv(msg) { $('#ev-erro').hidden = false; $('#ev-erro').textContent = msg; }
+
+    $('#form-ev').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titulo = $('#ev-titulo').value.trim();
+      const data = $('#ev-data').value;
+      let dataFim = $('#ev-datafim').value || data;
+      const diaInteiro = $('#ev-diaint').checked;
+      const hora = diaInteiro ? null : ($('#ev-hora').value || null);
+      let horaFim = diaInteiro ? null : ($('#ev-horafim').value || null);
+
+      if (!titulo) return erroEv('Dê um nome ao evento.');
+      if (!data) return erroEv('Escolha a data.');
+      if (dataFim < data) return erroEv('O fim não pode ser antes do começo.');
+      if (!diaInteiro && !hora) return erroEv('Escolha o horário ou marque "Dia inteiro".');
+      if (!diaInteiro && horaFim && dataFim === data && horaFim < hora) return erroEv('O horário de fim é antes do começo.');
+
+      const o = outro();
+      const participantes = quemSel === 'juntos' && o ? [eu.uid, o] : quemSel === 'par' && o ? [o] : [eu.uid];
+      const dados = {
+        titulo, data, dataFim: dataFim === data ? null : dataFim, diaInteiro, hora, horaFim,
+        participantes, emoji: catSel,
+        local: $('#ev-local').value.trim(),
+        notas: $('#ev-notas').value.trim(),
+        atualizadoPor: eu.uid, atualizadoEm: serverTimestamp(),
+      };
+
+      let ref, escrita, acao;
+      if (editando) {
+        ref = doc(db, 'casais', casalId, 'eventos', editando);
+        escrita = updateDoc(ref, dados);
+        acao = 'alterado';
+      } else {
+        ref = doc(collection(db, 'casais', casalId, 'eventos'));
+        escrita = setDoc(ref, { ...dados, criadoPor: eu.uid, criadoEm: serverTimestamp() });
+        acao = 'criado';
+        marcarVisto(ref.id);
+      }
+      // Com o cache offline, o evento aparece na hora; a gravação no servidor
+      // termina depois e só então o par é avisado.
+      dlg.close();
+      diaSel = data;
+      const d = deYmd(data); mes = new Date(d.getFullYear(), d.getMonth(), 1);
+      renderTudo();
+      toast(acao === 'criado' ? 'Evento criado' : 'Evento atualizado');
+      escrita.then(() => notificar(acao, ref.id)).catch((err) => toast('Não foi possível salvar: ' + (err.code || err.message), 5000));
+    });
+
+    $('#ev-excluir').addEventListener('click', () => {
+      const ev = eventos.get(editando);
+      if (!ev || !confirm(`Excluir "${ev.titulo}"?`)) return;
+      const id = editando;
+      dlg.close();
+      deleteDoc(doc(db, 'casais', casalId, 'eventos', id))
+        .then(() => notificar('removido', id, `${ev.emoji ? ev.emoji + ' ' : ''}${ev.titulo} · ${curtoDia(ev.data)}`))
+        .catch((err) => toast('Não foi possível excluir: ' + (err.code || err.message), 5000));
+      toast('Evento excluído');
+    });
+
+    /* =========================================================
+       NOTIFICAÇÕES (Web Push via Cloudflare Worker)
+    ========================================================= */
+    const podeNotificar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!WORKER && !!VAPID;
+
+    async function chamarWorker(rota, corpo) {
+      const token = await eu.getIdToken();
+      const r = await fetch(WORKER + rota, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || `HTTP ${r.status}`);
+      return j;
+    }
+
+    async function notificar(acao, eventoId, titulo) {
+      if (!WORKER || !outro()) return;
+      try { await chamarWorker('/notificar', { casalId, eventoId, acao, titulo }); }
+      catch (e) { console.warn('aviso ao par falhou', e); }
+    }
+
+    const deB64url = (s) => {
+      const b = s.replace(/-/g, '+').replace(/_/g, '/');
+      return Uint8Array.from(atob(b + '='.repeat((4 - (b.length % 4)) % 4)), (c) => c.charCodeAt(0));
+    };
+    async function idInscricao(endpoint) {
+      const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint));
+      return [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    async function salvarInscricao(sub) {
+      const j = sub.toJSON();
+      await setDoc(doc(db, 'casais', casalId, 'inscricoes', await idInscricao(j.endpoint)), {
+        uid: eu.uid, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+        aparelho: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Navegador',
+        atualizadoEm: serverTimestamp(),
+      });
+    }
+    async function inscricaoAtual() {
+      const reg = await navigator.serviceWorker.ready;
+      return reg.pushManager.getSubscription();
+    }
+
+    // Ao abrir o app, regrava a inscrição (ela pode mudar com o tempo).
+    let sincronizou = false;
+    async function sincronizarInscricao() {
+      if (sincronizou || !podeNotificar() || Notification.permission !== 'granted') return;
+      sincronizou = true;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription()
+          || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64url(VAPID) });
+        await salvarInscricao(sub);
+      } catch (e) { console.warn('inscrição', e); }
+    }
+
+    async function renderNotif() {
+      const st = $('#aj-notif-status'), btn = $('#aj-notif-btn'), nota = $('#aj-notif-nota');
+      $('#aj-notif-teste-linha').hidden = true;
+      nota.textContent = '';
+      btn.hidden = false;
+      if (!WORKER || !VAPID) { st.textContent = 'Ainda não configuradas (falta o Worker).'; btn.hidden = true; return; }
+      if (!standalone() && /iPhone|iPad/.test(navigator.userAgent)) {
+        st.textContent = 'Instale o app primeiro';
+        nota.textContent = 'No iPhone, as notificações só funcionam com o app aberto pelo ícone da Tela de Início.';
+        btn.hidden = true; return;
+      }
+      if (!podeNotificar()) { st.textContent = 'Este aparelho não suporta (iOS 16.4 ou mais novo).'; btn.hidden = true; return; }
+      if (Notification.permission === 'denied') {
+        st.textContent = 'Bloqueadas';
+        nota.textContent = 'Para liberar: Ajustes do iPhone → Notificações → Nós Dois.';
+        btn.hidden = true; return;
+      }
+      const sub = Notification.permission === 'granted' ? await inscricaoAtual() : null;
+      if (sub) {
+        st.textContent = 'Ativadas ✅';
+        btn.textContent = 'Desativar';
+        btn.dataset.modo = 'off';
+        $('#aj-notif-teste-linha').hidden = false;
+        nota.textContent = outro() ? `Você recebe um aviso quando ${nome(outro())} criar, alterar ou excluir um evento.` : '';
+      } else {
+        st.textContent = 'Desativadas';
+        btn.textContent = 'Ativar';
+        btn.dataset.modo = 'on';
+      }
+    }
+
+    $('#aj-notif-btn').addEventListener('click', async () => {
+      const btn = $('#aj-notif-btn');
+      btn.disabled = true;
+      try {
+        if (btn.dataset.modo === 'on') {
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') { toast('Permissão não concedida.'); return; }
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64url(VAPID) });
+          await salvarInscricao(sub);
+          toast('Notificações ativadas 🔔');
+        } else {
+          const sub = await inscricaoAtual();
+          if (sub) {
+            await deleteDoc(doc(db, 'casais', casalId, 'inscricoes', await idInscricao(sub.endpoint)));
+            await sub.unsubscribe();
+          }
+          toast('Notificações desativadas');
+        }
+      } catch (e) {
+        toast('Erro: ' + (e.code || e.message), 5000);
+      } finally {
+        btn.disabled = false;
+        renderTudo();
+      }
+    });
+
+    $('#aj-notif-teste').addEventListener('click', async () => {
+      try {
+        const r = await chamarWorker('/teste', { casalId });
+        toast(r.enviados ? 'Enviada! Deve chegar em instantes.' : 'Nenhum aparelho recebeu. Desative e ative de novo.');
+      } catch (e) { toast('Erro: ' + e.message, 5000); }
+    });
+  </script>
+</body>
+</html>
