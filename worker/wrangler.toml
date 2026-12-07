@@ -4,9 +4,9 @@ compatibility_date = "2026-12-01"
 
 # Nada aqui é segredo. Os segredos vão com `npx wrangler secret put` (ver README).
 [vars]
-# Origem exata do GitHub Pages, sem barra no final.
-ALLOWED_ORIGIN = "https://lucasfalcao10.github.io"
+# Origem exata do app (Firebase Hosting), sem barra no final.
+ALLOWED_ORIGIN = "https://nos-dois-55196.web.app"
 # ID do projeto Firebase (Configurações do projeto → ID do projeto).
 FIREBASE_PROJECT_ID = "nos-dois-55196"
 # Identificação do remetente exigida pelo padrão Web Push (URL do app).
-VAPID_SUBJECT = "https://lucasfalcao10.github.io/nos-dois/"
+VAPID_SUBJECT = "https://nos-dois-55196.web.app/"

@@ -12,7 +12,7 @@ window.NOS_DOIS_CONFIG = {
     appId: '1:699467660809:web:2b2d52b2d66d8a2aab82d8',
   },
   // URL do Cloudflare Worker (ex.: https://nos-dois-push.SEU-SUBDOMINIO.workers.dev)
-  workerUrl: '',
+  workerUrl: 'https://nos-dois-push.meusgastos.workers.dev',
   // Chave pública VAPID gerada por worker/gerar-vapid.mjs
-  vapidPublicKey: '',
+  vapidPublicKey: 'BCbbuP6RgqY0YfJYrbSLD-EyHzW8Hza6q88hcMINWcb7gV0C2nCHdF0Q4dac7OhdWVPS46VlltiTVeLYKaZFJMk',
 };
