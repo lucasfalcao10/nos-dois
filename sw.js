@@ -1,7 +1,7 @@
 // Service worker: guarda o app para abrir sem internet e mostra as notificações.
 // Os dados ficam no cache do próprio Firestore (IndexedDB), não aqui.
 // Ao publicar uma versão nova, aumente VERSAO para os celulares atualizarem.
-const VERSAO = 'v2';
+const VERSAO = 'v3';
 const CACHE = `nos-dois-${VERSAO}`;
 const SHELL = [
   './',

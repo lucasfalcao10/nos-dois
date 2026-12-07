@@ -6,7 +6,7 @@ recebem notificação no iPhone quando o outro cria, altera ou exclui um evento.
 
 Tudo no plano gratuito:
 
-- **GitHub Pages**: hospeda o app.
+- **Firebase Hosting**: hospeda o app em <https://nos-dois-55196.web.app> (o GitHub guarda o código).
 - **Firebase Spark**: login com Google e Firestore (com cache offline).
 - **Cloudflare Workers Free**: envia as notificações (Web Push padrão, sem Cloud Functions).
 
@@ -50,12 +50,14 @@ e `vapidPublicKey` (a chave pública que o `gerar-vapid.mjs` mostrou).
 
 A chave privada **nunca** vai para o repositório: só fica no Worker.
 
-### 3. GitHub Pages
+### 3. Publicar (Firebase Hosting)
 
-1. Crie o repositório `nos-dois` na sua conta e faça push na branch `main`.
-2. **Settings → Pages** → Source: *Deploy from a branch*, branch `main`, pasta `/ (root)`.
-3. O app fica em `https://lucasfalcao10.github.io/nos-dois/`.
+```sh
+npx firebase-tools login          # uma vez, com a conta Google do projeto
+npx firebase-tools deploy --only hosting
+```
 
+O app fica em <https://nos-dois-55196.web.app>. Esse domínio já vem autorizado no login Google.
 Ao publicar mudanças, aumente `VERSAO` em `sw.js` para os celulares pegarem a versão nova.
 
 ## Usando no iPhone

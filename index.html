@@ -5,8 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nós Dois</title>
   <meta name="description" content="O calendário de vocês dois.">
-  <meta name="theme-color" content="#fbf6f1" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#141011" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="meta-tema" content="#fbf6f1">
+  <script>
+    // Tema: "auto" segue o iPhone; "claro"/"escuro" fixam. Roda antes de pintar para não piscar.
+    (function () {
+      var esc = matchMedia('(prefers-color-scheme: dark)');
+      function aplicar() {
+        var pref = localStorage.getItem('tema') || 'auto';
+        var t = pref === 'auto' ? (esc.matches ? 'escuro' : 'claro') : pref;
+        document.documentElement.dataset.tema = t;
+        var m = document.getElementById('meta-tema');
+        if (m) m.content = t === 'escuro' ? '#141011' : '#fbf6f1';
+      }
+      window.aplicarTema = aplicar;
+      aplicar();
+      esc.addEventListener('change', aplicar);
+      document.addEventListener('DOMContentLoaded', aplicar);
+    })();
+  </script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -38,10 +54,10 @@
       --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       --raio: 18px;
       --mistura: multiply;
-      color-scheme: light dark;
+      color-scheme: light;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
+    :root[data-tema="escuro"] {
+        color-scheme: dark;
         --bg: #141011;
         --bg-2: #1b1617;
         --card: #211b1c;
@@ -57,7 +73,6 @@
         --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .25);
         --sombra-forte: 0 12px 40px rgba(0, 0, 0, .5);
         --mistura: screen;
-      }
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -210,8 +225,33 @@
     .m-par i:first-child { left: 0; } .m-par i:last-child { right: 0; }
 
     .anima .dia { animation: surge .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 9ms); }
-    .anima .ev, .anima .destaque, .anima .grupo-dia { animation: surge .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 60ms); }
+    .anima .ev, .anima .fer, .anima .destaque, .anima .grupo-dia { animation: surge .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 60ms); }
 
+    .dia.feriado .num { color: var(--acento); font-weight: 600; }
+    .dia.facult .num { text-decoration: underline dotted color-mix(in srgb, var(--acento) 60%, transparent); text-underline-offset: 4px; }
+    .dia.sel.feriado .num, .dia.sel.facult .num { color: var(--bg); }
+    .dia.sel.hoje.feriado .num { color: var(--acento-txt); }
+    .num-amostra { font: 600 13px var(--serif); color: var(--acento); }
+    .fer {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--raio);
+      background: color-mix(in srgb, var(--blush) 55%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--acento) 35%, transparent);
+    }
+    .fer .fer-ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--acento); flex: none; }
+    .fer .fer-ic svg.ic { width: 17px; height: 17px; }
+    .fer b { display: block; font-weight: 600; font-size: 15px; }
+    .fer span { font-size: 12.5px; color: var(--sub); }
+    .fer.especial { border-style: solid; border-color: var(--linha); background: var(--card); }
+    .temas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 16px 16px; }
+    .tema-op {
+      display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 6px; border-radius: 14px;
+      border: 1.5px solid var(--linha); font-size: 13px; font-weight: 600; color: var(--sub);
+    }
+    .tema-op.on { border-color: var(--ink); color: var(--ink); }
+    .tema-op i { width: 44px; height: 30px; border-radius: 8px; display: block; border: 1px solid rgba(0,0,0,.08); }
+    .tema-op i.claro { background: linear-gradient(135deg, #fbf6f1 50%, #b4234a 50%); }
+    .tema-op i.escuro { background: linear-gradient(135deg, #211b1c 50%, #f07a93 50%); }
+    .tema-op i.auto { background: linear-gradient(135deg, #fbf6f1 50%, #211b1c 50%); }
     .legenda { display: flex; gap: 16px; justify-content: center; font-size: 12px; color: var(--sub); margin: 12px 0 0; flex-wrap: wrap; }
     .legenda span { display: inline-flex; align-items: center; gap: 6px; }
 
@@ -405,6 +445,9 @@
     <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
     <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="i-celular" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-bandeira" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/></symbol>
+    <symbol id="i-estrela" viewBox="0 0 24 24"><path d="m12 4 2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.8l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7Z"/></symbol>
+    <symbol id="i-lua" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></symbol>
     <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></symbol>
   </svg>
 
@@ -554,6 +597,25 @@
             </div>
           </div>
           <p class="nota" id="aj-notif-nota"></p>
+
+          <div class="secao-titulo">Aparência</div>
+          <div class="grupo">
+            <div class="temas" id="aj-temas">
+              <button class="tema-op" data-tema="auto"><i class="auto"></i>Automático</button>
+              <button class="tema-op" data-tema="claro"><i class="claro"></i>Claro</button>
+              <button class="tema-op" data-tema="escuro"><i class="escuro"></i>Escuro</button>
+            </div>
+          </div>
+          <p class="nota">No automático, segue o modo claro/escuro do iPhone.</p>
+
+          <div class="secao-titulo">Calendário</div>
+          <div class="grupo">
+            <div class="linha">
+              <svg class="ic"><use href="#i-bandeira"/></svg>
+              <div class="rot">Feriados e datas especiais<small>Nacionais, de SP e de Presidente Prudente</small></div>
+              <label class="interruptor"><input type="checkbox" id="aj-feriados"><span></span></label>
+            </div>
+          </div>
 
           <div class="secao-titulo">Aplicativo</div>
           <div class="grupo">
@@ -709,6 +771,72 @@
       return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
     }
     const curtoDia = (s) => { const d = deYmd(s); return `${d.getDate()} ${MESES_C[d.getMonth()]}`; };
+
+    /* ---------- Feriados (nacionais, SP e Presidente Prudente) ---------- */
+    const TIPO_FER = {
+      nacional: 'Feriado nacional',
+      estadual: 'Feriado estadual (SP)',
+      municipal: 'Feriado em Presidente Prudente',
+      facultativo: 'Ponto facultativo',
+      especial: 'Data comemorativa',
+    };
+    const mostrarFeriados = () => localStorage.getItem('feriados') !== '0';
+
+    // Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher, calendário gregoriano).
+    function pascoa(a) {
+      const f = Math.floor;
+      const b = f(a / 100), c = a % 100, g = a % 19, d = f(b / 4), e = b % 4;
+      const h = (19 * g + b - d - f((b - f((b + 8) / 25) + 1) / 3) + 15) % 30;
+      const i = f(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = f((g + 11 * h + 22 * l) / 451);
+      const mes = f((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+      return ymd(new Date(a, mes - 1, dia));
+    }
+    function nDomingo(a, mes, n) {
+      const d = new Date(a, mes - 1, 1);
+      d.setDate(1 + ((7 - d.getDay()) % 7) + 7 * (n - 1));
+      return ymd(d);
+    }
+    const cacheFer = new Map();
+    function feriadosDoAno(a) {
+      if (cacheFer.has(a)) return cacheFer.get(a);
+      const m = new Map();
+      const pon = (data, n, tipo) => { if (!m.has(data)) m.set(data, { n, tipo }); };
+      const fixo = (md, n, tipo) => pon(`${a}-${md}`, n, tipo);
+      const p = pascoa(a);
+      fixo('01-01', 'Confraternização Universal', 'nacional');
+      pon(somaDias(p, -2), 'Sexta-feira Santa', 'nacional');
+      fixo('04-21', 'Tiradentes', 'nacional');
+      fixo('05-01', 'Dia do Trabalho', 'nacional');
+      fixo('09-07', 'Independência do Brasil', 'nacional');
+      fixo('10-12', 'Nossa Senhora Aparecida', 'nacional');
+      fixo('11-02', 'Finados', 'nacional');
+      fixo('11-15', 'Proclamação da República', 'nacional');
+      fixo('11-20', 'Dia da Consciência Negra', 'nacional');
+      fixo('12-25', 'Natal', 'nacional');
+      fixo('07-09', 'Revolução Constitucionalista', 'estadual');
+      fixo('09-14', 'Aniversário de Presidente Prudente', 'municipal');
+      pon(somaDias(p, -48), 'Carnaval', 'facultativo');
+      pon(somaDias(p, -47), 'Carnaval', 'facultativo');
+      pon(somaDias(p, -46), 'Quarta-feira de Cinzas', 'facultativo');
+      pon(somaDias(p, 60), 'Corpus Christi', 'facultativo');
+      pon(p, 'Páscoa', 'especial');
+      fixo('06-12', 'Dia dos Namorados', 'especial');
+      pon(nDomingo(a, 5, 2), 'Dia das Mães', 'especial');
+      pon(nDomingo(a, 8, 2), 'Dia dos Pais', 'especial');
+      cacheFer.set(a, m);
+      return m;
+    }
+    const feriado = (dia) => (mostrarFeriados() ? feriadosDoAno(Number(dia.slice(0, 4))).get(dia) : null);
+    const ehFolga = (f) => f && ['nacional', 'estadual', 'municipal'].includes(f.tipo);
+
+    function cartaoFeriado(f, i = 0) {
+      const icone = f.tipo === 'especial' ? 'estrela' : 'bandeira';
+      return `<div class="fer ${f.tipo === 'especial' ? 'especial' : ''} ev-anima" style="--i:${i}">
+        <span class="fer-ic">${ic(icone)}</span>
+        <div><b>${esc(f.n)}</b><span>${TIPO_FER[f.tipo]}</span></div>
+      </div>`;
+    }
 
     let toastTimer;
     function toast(msg, ms = 2600) {
@@ -1045,7 +1173,9 @@
         const d = new Date(inicio); d.setDate(inicio.getDate() + i);
         if (i === 35 && d.getMonth() !== mes.getMonth()) break;
         const s = ymd(d);
-        const cls = ['dia', d.getMonth() !== mes.getMonth() && 'fora', (d.getDay() === 0 || d.getDay() === 6) && 'fds', s === h && 'hoje', s === diaSel && 'sel'].filter(Boolean).join(' ');
+        const fer = feriado(s);
+        const cls = ['dia', d.getMonth() !== mes.getMonth() && 'fora', (d.getDay() === 0 || d.getDay() === 6) && 'fds',
+          ehFolga(fer) && 'feriado', fer?.tipo === 'facultativo' && 'facult', s === h && 'hoje', s === diaSel && 'sel'].filter(Boolean).join(' ');
         html += `<button class="${cls}" data-dia="${s}" style="--i:${i}"><span class="num">${d.getDate()}</span><span class="marcas">${marcas(eventosDoDia(s))}</span></button>`;
       }
       $('#cal-grade').innerHTML = html;
@@ -1054,13 +1184,15 @@
       $('#legenda').innerHTML =
         (o ? `<span><span class="m-par"><i style="background:${cor(eu.uid)}"></i><i style="background:${cor(o)}"></i></span>Juntos</span>` : '') +
         `<span><span class="m" style="background:${cor(eu.uid)}"></span>${esc(nome(eu.uid))}</span>` +
-        (o ? `<span><span class="m" style="background:${cor(o)}"></span>${esc(nome(o))}</span>` : '');
+        (o ? `<span><span class="m" style="background:${cor(o)}"></span>${esc(nome(o))}</span>` : '') +
+        (mostrarFeriados() ? '<span><span class="num-amostra">14</span>Feriado</span>' : '');
 
       $('#dia-titulo').textContent = nomeDia(diaSel);
       const lista = eventosDoDia(diaSel);
-      $('#dia-lista').innerHTML = lista.length
-        ? lista.map((e, i) => itemEvento(e, diaSel, i)).join('')
-        : `<div class="vazio">${carregouEventos ? '<b>Dia livre</b>Toque em ＋ para marcar algo.' : 'Carregando…'}</div>`;
+      const fer = feriado(diaSel);
+      $('#dia-lista').innerHTML = (fer ? cartaoFeriado(fer) : '') + (lista.length
+        ? lista.map((e, i) => itemEvento(e, diaSel, i + 1)).join('')
+        : `<div class="vazio">${carregouEventos ? '<b>Dia livre</b>Toque em ＋ para marcar algo.' : 'Carregando…'}</div>`);
     }
 
     function itemEvento(ev, dia, i = 0) {
@@ -1107,28 +1239,33 @@
         .map((e) => ({ ...e, _dia: e.data < h ? h : e.data }))
         .sort((a, b) => ordenar({ ...a, data: a._dia }, { ...b, data: b._dia }));
 
-      if (!lista.length) {
+      // Feriados entram só no filtro "Todos".
+      const fers = new Map();
+      if (filtro === 'todos' && mostrarFeriados()) {
+        for (let d = h; d <= limite; d = somaDias(d, 1)) { const f = feriado(d); if (f) fers.set(d, f); }
+      }
+      const dias = [...new Set([...lista.map((e) => e._dia), ...fers.keys()])].sort();
+
+      if (!dias.length) {
         $('#prox-lista').innerHTML = `<div class="vazio" style="margin-top:20px">${filtro === 'novos' ? '<b>Tudo visto</b>Nenhuma novidade por aqui.' : '<b>Agenda livre</b>Nada marcado pela frente.'}</div>`;
         return;
       }
-      let html = '', diaAtual = null, mesAtual = null, g = 0, i = 0;
-      for (const e of lista) {
-        if (e._dia !== diaAtual) {
-          if (diaAtual) html += '</div></div>';
-          diaAtual = e._dia;
-          const d = deYmd(diaAtual);
-          const chaveMes = diaAtual.slice(0, 7);
-          if (chaveMes !== mesAtual) {
-            mesAtual = chaveMes;
-            const ano = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
-            html += `<div class="mes-sep">${MESES[d.getMonth()]}${ano}</div>`;
-          }
-          const rot = diaAtual === h ? 'hoje' : diaAtual === somaDias(h, 1) ? 'amanhã' : DIAS_C[d.getDay()];
-          html += `<div class="grupo-dia" style="--i:${g++}"><div class="gd-data ${diaAtual === h ? 'hoje' : ''}"><b>${d.getDate()}</b><span>${rot}</span></div><div class="lista">`;
+      let html = '', mesAtual = null, g = 0, i = 0;
+      for (const dia of dias) {
+        const d = deYmd(dia);
+        const chaveMes = dia.slice(0, 7);
+        if (chaveMes !== mesAtual) {
+          mesAtual = chaveMes;
+          const ano = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
+          html += `<div class="mes-sep">${MESES[d.getMonth()]}${ano}</div>`;
         }
-        html += itemEvento(e, e._dia, i++);
+        const rot = dia === h ? 'hoje' : dia === somaDias(h, 1) ? 'amanhã' : DIAS_C[d.getDay()];
+        html += `<div class="grupo-dia" style="--i:${g++}"><div class="gd-data ${dia === h ? 'hoje' : ''}"><b>${d.getDate()}</b><span>${rot}</span></div><div class="lista">`;
+        if (fers.has(dia)) html += cartaoFeriado(fers.get(dia));
+        for (const e of lista.filter((x) => x._dia === dia)) html += itemEvento(e, dia, i++);
+        html += '</div></div>';
       }
-      $('#prox-lista').innerHTML = html + '</div></div>';
+      $('#prox-lista').innerHTML = html;
     }
 
     function renderAjustes() {
@@ -1143,6 +1280,9 @@
       $('#aj-cores').innerHTML = CORES.map((c) =>
         `<button class="cor-op ${c === cor(eu.uid) ? 'on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('');
       $('#aj-par-bloco').hidden = !!o;
+      const temaAtual = localStorage.getItem('tema') || 'auto';
+      $$('.tema-op').forEach((b) => b.classList.toggle('on', b.dataset.tema === temaAtual));
+      $('#aj-feriados').checked = mostrarFeriados();
       $('#aj-email').textContent = eu.email || '';
       $('#aj-instalar').hidden = standalone();
       renderNotif();
@@ -1209,6 +1349,18 @@
       if (ac?.dataset.acao === 'convidar') return convidar();
       if (ac?.dataset.acao === 'ir-ajustes') return irAba('aj');
       if (ac?.dataset.acao === 'novo-no-dia') return abrirEvento(null, diaSel);
+    });
+
+    $('#aj-temas').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tema]');
+      if (!b) return;
+      localStorage.setItem('tema', b.dataset.tema);
+      window.aplicarTema();
+      renderAjustes();
+    });
+    $('#aj-feriados').addEventListener('change', (e) => {
+      localStorage.setItem('feriados', e.target.checked ? '1' : '0');
+      toast(e.target.checked ? 'Feriados visíveis' : 'Feriados ocultos');
     });
 
     $('#aj-nome').addEventListener('change', (e) => {
