@@ -231,7 +231,11 @@
     .dia.facult .num { text-decoration: underline dotted color-mix(in srgb, var(--acento) 60%, transparent); text-underline-offset: 4px; }
     .dia.sel.feriado .num, .dia.sel.facult .num { color: var(--bg); }
     .dia.sel.hoje.feriado .num { color: var(--acento-txt); }
-    .num-amostra { font: 600 13px var(--serif); color: var(--acento); }
+    .m-fer { width: 12px; height: 3px; border-radius: 2px; background: var(--acento); }
+    .m-fer.facult { background: transparent; box-shadow: inset 0 0 0 1px var(--acento); height: 4px; }
+    .dia.fora .m-fer { opacity: .45; }
+    .num-amostra { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font: 600 13px/1 var(--serif); color: var(--acento); }
+    .num-amostra::after { content: ''; width: 10px; height: 2.5px; border-radius: 2px; background: var(--acento); }
     .fer {
       display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--raio);
       background: color-mix(in srgb, var(--blush) 55%, transparent);
@@ -526,11 +530,6 @@
         <!-- Calendário -->
         <section id="tela-cal">
           <div class="col-esq">
-            <div id="aviso-convite" class="aviso" hidden>
-              <span class="ic-bolha"><svg class="ic"><use href="#i-link"/></svg></span>
-              <div><strong>Falta o seu par</strong>Mande o convite para os dois verem o mesmo calendário.</div>
-              <button class="btn acento peq" data-acao="convidar">Convidar</button>
-            </div>
             <div id="aviso-notif" class="aviso" hidden>
               <span class="ic-bolha"><svg class="ic"><use href="#i-sino"/></svg></span>
               <div><strong>Ative as notificações</strong>Para saber na hora quando algo novo for marcado.</div>
@@ -1116,7 +1115,6 @@
       const novos = [...eventos.values()].filter(ehNovo).length;
       $('#bolha-novos').hidden = !novos;
       $('#bolha-novos').textContent = novos;
-      $('#aviso-convite').hidden = casal.membros.length >= 2;
       $('#aviso-notif').hidden = !(casal.membros.length >= 2 && podeNotificar() && Notification.permission === 'default' && standalone());
     }
 
@@ -1176,7 +1174,7 @@
         const fer = feriado(s);
         const cls = ['dia', d.getMonth() !== mes.getMonth() && 'fora', (d.getDay() === 0 || d.getDay() === 6) && 'fds',
           ehFolga(fer) && 'feriado', fer?.tipo === 'facultativo' && 'facult', s === h && 'hoje', s === diaSel && 'sel'].filter(Boolean).join(' ');
-        html += `<button class="${cls}" data-dia="${s}" style="--i:${i}"><span class="num">${d.getDate()}</span><span class="marcas">${marcas(eventosDoDia(s))}</span></button>`;
+        html += `<button class="${cls}" data-dia="${s}" style="--i:${i}"><span class="num">${d.getDate()}</span><span class="marcas">${fer && fer.tipo !== 'especial' ? `<span class="m-fer ${fer.tipo === 'facultativo' ? 'facult' : ''}"></span>` : ''}${marcas(eventosDoDia(s))}</span></button>`;
       }
       $('#cal-grade').innerHTML = html;
 
